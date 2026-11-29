@@ -11,17 +11,15 @@ wsl --version
 wsl --list --verbose
 ```
 
-`wsl --version`はWSL本体のバージョンを表示します。`wsl --list --verbose`の
-`VERSION`列は、各ディストリビューションの実行方式（WSL1またはWSL2）です。
-WSL本体が`3.0.1.0`でも、ディストリビューションの`VERSION`が`2`なら実行方式はWSL2です。
-このリポジトリのWSL2前提は実行方式を指し、WSL本体3.xへの更新で変更する必要はありません。
-WSL本体3.xをbootstrapの必須条件にするものでもありません。
+`wsl --version`はWSL本体のバージョンを表示します。`wsl --list --verbose`の`VERSION`列は、各ディストリビューションの実行方式（WSL1またはWSL2）です。WSL本体が`3.0.1.0`でも、ディストリビューションの`VERSION`が`2`なら実行方式はWSL2です。
+
+このリポジトリが前提とするWSL2は実行方式を指しており、WSL本体を3.xへ更新しても前提を変更する必要はありません。また、WSL本体3.xをbootstrapの必須条件とするものでもありません。
 
 WSL本体3.0.1での回避策の検証結果は、[Workstation構成ガイド](workstation.md#ubuntu-2604-wslのsystemd-user-session回避策)を参照してください。
 
 ## 1. Ubuntu 26.04 WSL2を作成する
 
-PowerShellで管理者権限を開き、利用可能なディストリビューションを確認します。
+管理者権限でPowerShellを開き、利用可能なディストリビューションを確認します。
 
 ```powershell
 wsl --list --online
@@ -75,10 +73,12 @@ wsl --unregister sandbox
 
 ## 2. GitとGitHub CLIを準備する
 
-検証時のUbuntu 26.04イメージにはGitが含まれていましたが、イメージ差を吸収するためAPTでGitと`gh`の存在を保証します。
+検証時のUbuntu 26.04イメージにはGitが含まれていましたが、イメージ差を吸収するためAPTでGitと`gh`を確実に導入します。
 
 > [!NOTE]
-> APT版`gh`はbootstrap前の認証にのみ使用します。bootstrapはAPT版を削除しないため、不要になったら`sudo apt purge -y gh`で手動削除してください。bootstrap後はmiseが管理する`gh`のshimが`PATH`上で優先されます。実行済みのシェルはbootstrap前のPATHを保持するため、同じシェルで確認する場合は`eval "$(~/.local/bin/mise activate bash --shims)" && hash -r`を実行してください。
+> APT版`gh`はbootstrap前の認証にのみ使用します。bootstrapはAPT版を削除しないため、不要になったら`sudo apt purge -y gh`で手動削除してください。
+>
+> bootstrap後はmiseが管理する`gh`のshimが`PATH`上で優先されます。実行済みのシェルはbootstrap前のPATHを保持するため、同じシェルで確認する場合は`eval "$(~/.local/bin/mise activate bash --shims)" && hash -r`を実行してください。
 
 ```bash
 sudo apt update && sudo apt upgrade -y && sudo apt install -y git gh && git --version && gh --version
@@ -106,7 +106,7 @@ git clone https://github.com/u7chan/workstation-config.git && cd workstation-con
 ```
 
 > [!TIP]
-> 引数なしでは`personal`プロファイルを適用します。個人用Roleを含めない場合は`./bootstrap base`を明示してください。各プロファイルの違いは [base / personal の責務分界](roles-boundary.md) を参照してください。
+> 引数なしでは`personal`プロファイルを適用します。個人用roleを含めない場合は`./bootstrap base`を明示してください。各プロファイルの違いは [base / personal の責務分界](roles-boundary.md) を参照してください。
 
 ```bash
 ./bootstrap base

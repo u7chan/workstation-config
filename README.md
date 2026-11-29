@@ -36,7 +36,7 @@ cd workstation-config
 ./bootstrap
 ```
 
-個人用Roleを含めない環境では、`base`を明示します。
+個人用roleを含めない環境では、`base`を明示します。
 
 ```bash
 ./bootstrap base
@@ -44,17 +44,17 @@ cd workstation-config
 
 ## Tools update
 
-`personal` プロファイルでは、AI CLI（Antigravity CLI/Claude Code/Codex CLI/OpenCode/Pi）、agent-harnessのスキル配布、Herdrを手動でまとめて更新できます。処理結果は標準出力・標準エラーへ直接表示され、完了まで同期的に実行します。
+`personal`プロファイルでは、AI CLI（Antigravity CLI / Claude Code / Codex CLI / OpenCode / Pi）、agent-harnessのスキル配布、Herdrを手動でまとめて更新できます。処理結果は標準出力・標準エラーへ直接表示され、完了まで同期的に実行されます。
 
 ```bash
 myupdate
 ```
 
-更新対象のAI CLIは`personal_ai_tools`で選択します。agent-harnessのスキルはPi非依存で、`~/.agents/skills`にper-skill linkを置きます。初回は`./bootstrap personal`がpinned releaseを配り、以後は`myupdate`が`origin/main`を追います。詳細は [Workstation構成ガイド](docs/workstation.md#開発ツールの手動更新) を参照してください。
+更新対象のAI CLIは`personal_ai_tools`で選択します。agent-harnessのスキルはPiに依存せず、`~/.agents/skills`にper-skill linkを置きます。初回は`./bootstrap personal`がpinned releaseを配布し、以後は`myupdate`が`origin/main`を追います。詳細は [Workstation構成ガイド](docs/workstation.md#開発ツールの手動更新) を参照してください。
 
 ## Docs
 
-- [Bootstrap前の初期セットアップ](docs/bootstrap-prerequisites.md): WSL作成、distro名指定、削除時の注意、GitHub認証、bootstrap前の確認。[WSL本体のバージョンと実行方式](docs/bootstrap-prerequisites.md#wsl本体のバージョンと実行方式)の違いも説明。
+- [Bootstrap前の初期セットアップ](docs/bootstrap-prerequisites.md): WSL作成、ディストリビューション名指定、削除時の注意、GitHub認証、bootstrap前の確認。[WSL本体のバージョンと実行方式](docs/bootstrap-prerequisites.md#wsl本体のバージョンと実行方式)の違いも説明。
 - [Workstation構成ガイド](docs/workstation.md): profile、Ansible role、mise、chezmoi、Docker、Neovim、Yazi、AI CLI、開発時の検証。
 - [Pi Packages一覧](docs/pi-packages.md): Pi公式Packageの用途、要件、global session scope、privacy boundary、設定所有権、Safe-chain経路、責務境界、検証手順。
 - [CLIツールガイド](docs/cli-tools.md): miseで管理するターミナルツールの用途、導入元、基本的な起動方法。

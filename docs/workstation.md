@@ -23,17 +23,19 @@ secret、認証state、履歴、ログ、cache、マシン固有設定はリポ�
 ./bootstrap
 ```
 
-個人用Roleを含めない環境では、必ず`base`を明示します。
+個人用roleを含めない環境では、必ず`base`を明示します。
 
 ```bash
 ./bootstrap base
 ```
 
-`personal`は常に`base`を包含します。Ansibleの`base` roleはmiseの設定をtrustした後、Herdrだけを最新版へ解決し、残りのツールをlockfile固定で導入します。続いて`personal` roleが選択済みAI CLIを更新し、AI CLIの設定ディレクトリを準備してからHerdr公式integrationを導入・検証します。その後、bootstrapはchezmoiを適用し、AI CLI設定ディレクトリのmode 0700を再適用します。Piが選択されている場合だけchezmoiがPi設定を配置します。WSL2/Windows Terminal向けキーバインド（画像貼り付け`Alt+V`、メッセージキュー復元`Alt+Up`）は`~/.pi/agent/keybindings.json`へ、openai-codexのモデル別context budget（コンパクション費用対策）の`modelOverrides`は`~/.pi/agent/models.json`へ展開し、pi-web-accessのcuratorブラウザを開かない`workflow: "auto-summary"`デフォルトは`~/.pi/agent/web-search.json`へ`create`属性で配布します（既存ファイルは上書きせず、API key等の手動追加は維持）。未選択の場合はbootstrapが削除します。Claudeが選択されている場合だけ、リポジトリ直下のfragment（`theme`、`statusLine`、`permissions.defaultMode`、`syncClaudeAiSkills`、`syncClaudeAiPlugins`）を`~/.claude/settings.json`へpath単位でmergeしてからmise installを再実行します。
+`personal`は常に`base`を包含します。Ansibleの`base` roleはmiseの設定をtrustした後、Herdrだけを最新版へ解決し、残りのツールをlockfile固定で導入します。続いて`personal` roleが選択済みAI CLIを更新し、AI CLIの設定ディレクトリを準備してからHerdr公式integrationを導入・検証します。
 
-`personal`では任意RoleとしてDocker CEも既定で導入します。Dockerを導入しない
-personal構成はAnsibleを直接実行し、`personal_docker_ce_enabled=false`を指定してください。
-`base`ではDocker repository、package、service、groupのいずれも変更しません。
+その後、bootstrapはchezmoiを適用し、AI CLI設定ディレクトリのmode 0700を再適用します。Piが選択されている場合だけchezmoiがPi設定を配置します。WSL2/Windows Terminal向けキーバインド（画像貼り付け`Alt+V`、メッセージキュー復元`Alt+Up`）は`~/.pi/agent/keybindings.json`へ、openai-codexのモデル別context budget（コンパクション費用対策）の`modelOverrides`は`~/.pi/agent/models.json`へ展開します。pi-web-accessのcuratorブラウザを開かない`workflow: "auto-summary"`デフォルトは`~/.pi/agent/web-search.json`へ`create`属性で配布します（既存ファイルは上書きせず、API keyなどの手動追加は維持）。Piが未選択の場合はbootstrapがこれらを削除します。
+
+Claudeが選択されている場合だけ、リポジトリ直下のfragment（`theme`、`statusLine`、`permissions.defaultMode`、`syncClaudeAiSkills`、`syncClaudeAiPlugins`）を`~/.claude/settings.json`へpath単位でmergeしてから`mise install`を再実行します。
+
+`personal`では任意roleとしてDocker CEも既定で導入します。Dockerを導入しない`personal`構成はAnsibleを直接実行し、`personal_docker_ce_enabled=false`を指定してください。`base`ではDocker repository、package、service、groupのいずれも変更しません。
 
 AI CLIをsubset化する場合は、`WORKSTATION_PERSONAL_AI_TOOLS`へカンマ区切りで指定します。未指定時は5種類すべてを対象にし、空文字を指定するとpersonal AI CLIの更新・integration導入を無効化します。
 
@@ -56,29 +58,15 @@ AnsibleはUbuntuのAPT版`ansible-core`を使用し、OS Pythonへpipで導入�
 
 ### Ubuntu 26.04 WSLのsystemd user session回避策
 
-Ubuntu 26.04 WSL2のsystemd 259では、一度終了した`user@1000.service`が
-再起動できない問題を[#25](https://github.com/u7chan/workstation-config/issues/25)で確認し、
-`DelegateSubgroup=init.scope`を解除する回避策を導入しました。base Roleは対象環境に限り
-`/etc/systemd/system/user@.service.d/wsl-cgroup-workaround.conf`を配置し、
-`DelegateSubgroup`を解除します。Ubuntu 24.04および非WSL環境には適用しません。
+Ubuntu 26.04 WSL2のsystemd 259では、一度終了した`user@1000.service`が再起動できない問題を[#25](https://github.com/u7chan/workstation-config/issues/25)で確認し、`DelegateSubgroup=init.scope`を解除する回避策を導入しました。`base` roleは対象環境に限り`/etc/systemd/system/user@.service.d/wsl-cgroup-workaround.conf`を配置し、`DelegateSubgroup`を解除します。Ubuntu 24.04および非WSL環境には適用しません。
 
-上流の[WSL Issue #40593](https://github.com/microsoft/WSL/issues/40593)では、
-複数distroのsystemdが同じcgroup namespaceを共有することで衝突する事例も報告されています。
-[PR #41512](https://github.com/microsoft/WSL/pull/41512)はnamespace分離を導入し、
-2.9.13に収録されました。3.0.1にはその後続修正が含まれます。
-分離は`.wslconfig`の`[wsl2] isolateDistroCgroup`に依存し、
-[3.0.1の既定値はtrue](https://github.com/microsoft/WSL/blob/3.0.1/src/windows/common/WslCoreConfig.h)です。
-ただし、この修正が#25の原因まで解消したとは断定していません。
+上流の[WSL Issue #40593](https://github.com/microsoft/WSL/issues/40593)では、複数distroのsystemdが同じcgroup namespaceを共有することで衝突する事例も報告されています。[PR #41512](https://github.com/microsoft/WSL/pull/41512)はnamespace分離を導入し、2.9.13に収録されました。3.0.1にはその後続修正が含まれます。分離は`.wslconfig`の`[wsl2] isolateDistroCgroup`に依存し、[3.0.1の既定値はtrue](https://github.com/microsoft/WSL/blob/3.0.1/src/windows/common/WslCoreConfig.h)です。ただし、この修正が#25の原因まで解消したとは断定していません。
 
-**回避策は維持します。** 一時的な設定ですが、WSL本体3.xという版番号だけでは撤去しません。
-不要と判断できた場合も、対象バージョン・isolation設定などの条件を明記した後続Issueで、
-Ansibleの配置条件・既存drop-inの削除・テストの変更を設計します。
+**回避策は維持します。** 一時的な設定ですが、WSL本体3.xという版番号だけでは撤去しません。不要と判断できた場合も、対象バージョン・isolation設定などの条件を明記した後続Issueで、Ansibleの配置条件・既存drop-inの削除・テストの変更を設計します。
 
 #### WSL本体3.0.1での検証結果（2026-10-03）
 
-[#197の検証コメント](https://github.com/u7chan/workstation-config/issues/197#issuecomment-5955950067)を
-もとに記録しています。Windowsホスト側のCodexAppがPowerShellから専用distroを操作し、
-日常利用中のdistroの設定変更・停止、ホストのisolation設定変更は行っていません。
+[#197の検証コメント](https://github.com/u7chan/workstation-config/issues/197#issuecomment-5955950067)をもとに記録しています。Windowsホスト側のCodexAppがPowerShellから専用distroを操作し、日常利用中のdistroの設定変更・停止、ホストのisolation設定変更は行っていません。
 
 | 項目 | 検証条件 |
 |---|---|
@@ -89,9 +77,7 @@ Ansibleの配置条件・既存drop-inの削除・テストの変更を設計し
 | isolation | ホストに明示値なし。上記バージョンの既定値true。共存10組すべてでPID1のcgroup namespace IDが異なることを確認 |
 | 対象ソース | `c181ce68bb25e9f7e0094e930e8e58908001b3fd`の`ansible/roles/base/tasks/systemd_workaround.yml` |
 
-同じAnsibleタスクを両専用distroへ適用し、対象drop-inだけを退避・復元して比較しました。
-回避策ありの実効設定は`DelegateSubgroup=`（空）、なしは`DelegateSubgroup=init.scope`です。
-次の「成功」は、一般ユーザーでuser managerが`active`かつ`running`になったことを指します。
+同じAnsibleタスクを両専用distroへ適用し、対象drop-inだけを退避・復元して比較しました。回避策ありの実効設定は`DelegateSubgroup=`（空）、なしは`DelegateSubgroup=init.scope`です。次の「成功」は、一般ユーザーでuser managerが`active`かつ`running`になったことを指します。
 
 | 条件 | 回避策あり | 回避策なし |
 |---|---|---|
@@ -102,46 +88,21 @@ Ansibleの配置条件・既存drop-inの削除・テストの変更を設計し
 | `loginctl terminate-user tester`後の単純なWSL再接続 | inactive、user busなし | inactive、user busなし |
 | 停止確認後、`/bin/login -f tester`で新しいPAMセッションを生成（各3回） | すべて成功 | すべて成功 |
 
-強制終了後の単純なWSL再接続では、両条件でuser managerが`inactive/dead`でした。
-この試行のunitログにcgroupの`Device or resource busy`はなく、
-新しいPAMセッションを作ると起動しました。セッションが再作成されないことが原因候補ですが、
-観測とコードからの推論であり、WSL側の修正を検証した結果ではありません。
-**単純なWSL再接続と新しいPAMログインは区別して記録します。**
+強制終了後の単純なWSL再接続では、両条件でuser managerが`inactive/dead`でした。この試行のunitログにcgroupの`Device or resource busy`はなく、新しいPAMセッションを作ると起動しました。セッションが再作成されないことが原因候補ですが、観測とコードからの推論であり、WSL側の修正を検証した結果ではありません。**単純なWSL再接続と新しいPAMログインは区別して記録します。**
 
-日常distroは常時稼働していたため、専用peer停止中でもホスト全体の単一distro条件ではありません。
-同時起動もランチャーを続けて開始したもので、内部初期化の厳密な同期は保証しません。
-namespaceの比較は同時に稼働しているPID1のIDで行い、停止をまたいだIDや、
-両方で`0::/init.scope`となった`/proc/1/cgroup`の文字列だけでは分離を判定していません。
+日常distroは常時稼働していたため、専用peer停止中でもホスト全体の単一distro条件ではありません。同時起動もランチャーを続けて開始したもので、内部初期化の厳密な同期は保証しません。namespaceの比較は同時に稼働しているPID1のIDで行い、停止をまたいだIDや、両方で`0::/init.scope`となった`/proc/1/cgroup`の文字列だけでは分離を判定していません。
 
-旧WSL版、isolation無効、ホストVMの完全停止からの起動、異なるUID・Linger・systemdパッチ版、
-Dockerコンテナ起動・画像貼り付け・AI CLI等の全体smokeは未検証です。
-専用distroでは既存の`wsl-workaround`・`links`静的検査が成功しましたが、
-`./tests/static.sh`と`./tests/wsl-restart-smoke.sh`の全体は未実行です。
-`./bootstrap base`は初回に完了メッセージへ到達したものの、補助スクリプトの終了記録でエラーがあり、
-再実行も`Resolve installed Herdr binary`で失敗したため、全体の正常終了・冪等性は成功扱いにしません。
-この導入上の別件とWSL本体3.x・回避策との因果関係も未確定です。
-根拠が不足しているため、現行Ansibleの適用条件と運用環境の回避策を維持します。
+旧WSL版、isolation無効、ホストVMの完全停止からの起動、異なるUID・Linger・systemdパッチ版、Dockerコンテナ起動・画像貼り付け・AI CLIなどの全体smokeは未検証です。専用distroでは既存の`wsl-workaround`・`links`静的検査が成功しましたが、`./tests/static.sh`と`./tests/wsl-restart-smoke.sh`の全体は未実行です。`./bootstrap base`は初回に完了メッセージへ到達したものの、補助スクリプトの終了記録でエラーがあり、再実行も`Resolve installed Herdr binary`で失敗したため、全体の正常終了・冪等性は成功扱いにしません。この導入上の別件とWSL本体3.x・回避策との因果関係も未確定です。根拠が不足しているため、現行Ansibleの適用条件と運用環境の回避策を維持します。
 
 #### 再検証の進め方
 
-Windowsホスト側のCodexAppなどから対象名を指定して操作します。
-検証対象を停止しても担当エージェント自身が終了しない構成にしてください。
+Windowsホスト側のCodexAppなどから対象名を指定して操作します。検証対象を停止しても担当エージェント自身が終了しない構成にしてください。
 
-1. 人間が既存distro名を確認し、[初期セットアップ手順](bootstrap-prerequisites.md)に従って
-   `wsl --install Ubuntu-26.04 --name workstation-test-ubuntu26`で専用distroを作成します。
-   複数distroの比較には別名の専用peerも用意し、初回ユーザー作成・リポジトリ取得を行います。
-   日常環境と同じUIDを使う条件や`Linger`値を記録します。
-2. user managerの比較には`./bootstrap base`、または同じsystemd回避タスクの最小適用で足ります。
-   personalのAI CLI・Herdr integrationは必須ではありません。導入失敗とuser managerの結果は区別します。
-3. 専用distroの対象drop-inだけを退避・復元し、`sudo systemctl daemon-reload`後に実効設定を確認します。
-   回避策なしの比較中にbootstrapを再実行するとdrop-inが再配置されるため、実行しません。
-4. 初回起動・ユーザーセッション終了後・対象distro再起動後・複数distroの順次／同時起動を比較します。
-   再起動は`wsl --terminate <検証用distro名>`の後、`wsl --list --verbose`でStoppedを確認してから行います。
-   終了に問題がある場合は専用distroの`[boot] initTimeout`とログも記録し、cgroup問題と混同しません
-   （[上流Issue #41596](https://github.com/microsoft/WSL/issues/41596)）。
-5. セッション終了は専用distroの全ユーザーシェル・GUIを閉じ、必要ならそのrootセッションから
-   `loginctl terminate-user <検証ユーザー>`を実行します。user managerの停止を確認した後、
-   単純なWSL再接続と、rootからの`/bin/login -f <検証ユーザー>`による新しいPAMログインを別々に確認します。
+1. 人間が既存distro名を確認し、[初期セットアップ手順](bootstrap-prerequisites.md)に従って`wsl --install Ubuntu-26.04 --name workstation-test-ubuntu26`で専用distroを作成します。複数distroの比較には別名の専用peerも用意し、初回ユーザー作成・リポジトリ取得を行います。日常環境と同じUIDを使う条件や`Linger`値を記録します。
+2. user managerの比較には`./bootstrap base`、または同じsystemd回避タスクの最小適用で足ります。personalのAI CLI・Herdr integrationは必須ではありません。導入失敗とuser managerの結果は区別します。
+3. 専用distroの対象drop-inだけを退避・復元し、`sudo systemctl daemon-reload`後に実効設定を確認します。回避策なしの比較中にbootstrapを再実行するとdrop-inが再配置されるため、実行しません。
+4. 初回起動・ユーザーセッション終了後・対象distro再起動後・複数distroの順次／同時起動を比較します。再起動は`wsl --terminate <検証用distro名>`の後、`wsl --list --verbose`でStoppedを確認してから行います。終了に問題がある場合は専用distroの`[boot] initTimeout`とログも記録し、cgroup問題と混同しません（[上流Issue #41596](https://github.com/microsoft/WSL/issues/41596)）。
+5. セッション終了は専用distroの全ユーザーシェル・GUIを閉じ、必要ならそのrootセッションから`loginctl terminate-user <検証ユーザー>`を実行します。user managerの停止を確認した後、単純なWSL再接続と、rootからの`/bin/login -f <検証ユーザー>`による新しいPAMログインを別々に確認します。
 6. 各一般ユーザーセッションで次を確認します。失敗時はunitログの必要な行だけを記録します。
 
    ```bash
@@ -154,15 +115,11 @@ Windowsホスト側のCodexAppなどから対象名を指定して操作しま�
    journalctl -b -u "user@$(id -u).service"
    ```
 
-7. 比較後はdrop-inと一時sudo設定を元に戻します。成果物を退避し、人間が対象名とデータの有無を
-   確認してから`wsl --unregister <検証用distro名>`で専用distroだけを削除します。
+7. 比較後はdrop-inと一時sudo設定を元に戻します。成果物を退避し、人間が対象名とデータの有無を確認してから`wsl --unregister <検証用distro名>`で専用distroだけを削除します。
 
-日常利用中のdistroへの強制ログアウト・設定変更・停止、`wsl --shutdown`、
-WSL本体のダウングレード、ホストのisolation設定変更は行いません。
-実施できない再現経路は未検証として記録し、回避策を維持します。
+日常利用中のdistroへの強制ログアウト・設定変更・停止、`wsl --shutdown`、WSL本体のダウングレード、ホストのisolation設定変更は行いません。実施できない再現経路は未検証として記録し、回避策を維持します。
 
-`personal`相当のCLI・PATH・integrationを準備した環境では、対象distro再起動後に次の全体smokeも実行します。
-`base`のみの場合は上記user manager検査と区別し、全体smoke未実行を成功と扱いません。
+`personal`相当のCLI・PATH・integrationを準備した環境では、対象distro再起動後に次の全体smokeも実行します。`base`のみの場合は上記user manager検査と区別し、全体smoke未実行を成功と扱いません。
 
 ```bash
 ./tests/wsl-restart-smoke.sh
@@ -170,17 +127,9 @@ WSL本体のダウングレード、ホストのisolation設定変更は行い�
 
 ### WSLのbinfmtエラーとWindows interop
 
-WSLの[PR #40621](https://github.com/microsoft/WSL/pull/40621)は、
-別distro終了時のbinfmt登録の一括消去を防ぐため、`/proc/sys/fs/binfmt_misc/status`を
-read-onlyで保護します。これは個別の登録・解除を妨げるものではありません。
-systemd-binfmtのflushはこの保護により失敗することがあり、
-[上流Issue #41226](https://github.com/microsoft/WSL/issues/41226)でも、
-機能に影響がなければ無視してよいと説明されています。
+WSLの[PR #40621](https://github.com/microsoft/WSL/pull/40621)は、別distro終了時のbinfmt登録の一括消去を防ぐため、`/proc/sys/fs/binfmt_misc/status`をread-onlyで保護します。これは個別の登録・解除を妨げるものではありません。systemd-binfmtのflushはこの保護により失敗することがあり、[上流Issue #41226](https://github.com/microsoft/WSL/issues/41226)でも、機能に影響がなければ無視してよいと説明されています。
 
-上記の専用distroでは`systemd-binfmt.service`がfailed、システム全体がdegradedでも、
-`WSLInterop`と既存の`python3.14`登録はenabledでした。statusは`tmpfs ro,mode=755`で、
-通常比較26観測とPAM追加6観測すべてで`cmd.exe /d /c ver`が成功しました。
-全てのbinfmt用途の正常性を確認したわけではありません。
+上記の専用distroでは`systemd-binfmt.service`がfailed、システム全体がdegradedでも、`WSLInterop`と既存の`python3.14`登録はenabledでした。statusは`tmpfs ro,mode=755`で、通常比較26観測とPAM追加6観測すべてで`cmd.exe /d /c ver`が成功しました。すべてのbinfmt用途の正常性を確認したわけではありません。
 
 状態を切り分けるときは、登録やクリップボードを変更しない次の確認を行います。
 
@@ -192,18 +141,14 @@ cat /proc/sys/fs/binfmt_misc/WSLInterop
 cmd.exe /d /c ver
 ```
 
-必要に応じて`/usr/lib/binfmt.d/*.conf`と対応する既存登録も照合します。
-`degraded`だけでWindows interopの喪失と判断せず、機能が動いている場合は
-serviceのmask・無効化、失敗状態のreset、binfmt登録の追加・削除を対処として行いません。
-登録消失による`Exec format error`は別の症状です。
-クリップボードへの影響と代替経路は[wl-clipboard（WSLgクリップボード）](#wl-clipboardwslgクリップボード)を参照してください。
+必要に応じて`/usr/lib/binfmt.d/*.conf`と対応する既存登録も照合します。`degraded`だけでWindows interopの喪失と判断せず、機能が動いている場合はserviceのmask・無効化、失敗状態のreset、binfmt登録の追加・削除を対処として行いません。登録消失による`Exec format error`は別の症状です。クリップボードへの影響と代替経路は[wl-clipboard（WSLgクリップボード）](#wl-clipboardwslgクリップボード)を参照してください。
 
 ## 構成
 
 ```text
 .
 |-- bootstrap             # 単一の実行入口
-|-- ansible/              # OS基盤とプロファイル別Role
+|-- ansible/              # OS基盤とプロファイル別role
 |-- home/                 # chezmoi source
 |-- provisioning/         # bootstrapが$HOMEへ配置する設定の配布元（mise設定など）
 |-- scripts/              # AI CLI更新スクリプトと個人CLI
@@ -218,28 +163,19 @@ serviceのmask・無効化、失敗状態のreset、binfmt登録の追加・削�
 
 ## Docker CE（personal限定）
 
-`personal`のDocker RoleはDocker公式stable APT repositoryからDocker CE、CLI、
-containerd、Buildx、Compose pluginを導入し、`docker.service`と
-`containerd.service`をsystemdで有効化します。Docker Desktop連携とrootless Dockerは
-使用せず、versionは固定しません。
+`personal`のDocker roleはDocker公式stable APT repositoryからDocker CE、CLI、containerd、Buildx、Compose pluginを導入し、`docker.service`と`containerd.service`をsystemdで有効化します。Docker Desktop連携とrootless Dockerは使用せず、versionは固定しません。
 
-初回適用で現在のユーザーが`docker` groupへ追加された場合、groupを現在のsessionへ
-反映するため、すべての当該WSL sessionを終了して再接続してください。その後、sudoを
-使わずに次を実行します。smoke testが作成したcontainerやCompose resourceは終了時に
-削除されます。
+初回適用で現在のユーザーが`docker` groupへ追加された場合、groupを現在のsessionへ反映するため、該当するWSL sessionをすべて終了して再接続してください。その後、sudoを使わずに次を実行します。smoke testが作成したcontainerやCompose resourceは終了時に削除されます。
 
 ```bash
 ./tests/docker-smoke.sh
 ```
 
-このtestはlocalの`default` Docker context、service状態、`docker info`、Buildx、
-Compose、およびsmoke containerを検証します。
+このtestはlocalの`default` Docker context、service状態、`docker info`、Buildx、Compose、およびsmoke containerを検証します。
 
 ## PostgreSQLクライアント（psql）
 
-PostgreSQLサーバーやdaemonは導入せず、クライアントのみをAPTの`postgresql-client`
-パッケージで`base`プロファイルに導入します。miseのtool定義やlockfileには追加しません。
-バージョンはUbuntu 26.04のAPT repositoryが提供する版に従います。
+PostgreSQLサーバーやdaemonは導入せず、クライアントのみをAPTの`postgresql-client`パッケージで`base`プロファイルに導入します。miseのtool定義やlockfileには追加しません。バージョンはUbuntu 26.04のAPT repositoryが提供する版に従います。
 
 接続情報や認証情報（`.pgpass`など）は管理対象外です。導入後は次で確認できます。
 
@@ -250,19 +186,11 @@ psql --version
 
 ## ffmpeg（動画・音声処理）
 
-動画・音声の変換はAPTの`ffmpeg`パッケージで`base`プロファイルに導入します。
-`ffmpeg`と`ffprobe`が利用でき、バージョンはUbuntu 26.04のAPT repositoryが提供する
-版に従います。miseのtool定義やlockfileには追加しません。
+動画・音声の変換はAPTの`ffmpeg`パッケージで`base`プロファイルに導入します。`ffmpeg`と`ffprobe`が利用でき、バージョンはUbuntu 26.04のAPT repositoryが提供する版に従います。miseのtool定義やlockfileには追加しません。
 
-miseのconda backend（`conda:ffmpeg`）は使いません。conda環境一式を
-`~/.local/share/mise`へ複製するため、手動導入した`conda:ffmpeg@9.0.2`では
-約650MiBを消費しました。APTのビルドは`libav*`を共有ライブラリとして使い、
-codecもUbuntuの更新経路に乗ります。libx264を含む主要なcodecは有効です。
+miseのconda backend（`conda:ffmpeg`）は使いません。conda環境一式を`~/.local/share/mise`へ複製するため、手動導入した`conda:ffmpeg@9.0.2`では約650MiBを消費しました。APTのビルドは`libav*`を共有ライブラリとして使い、codecもUbuntuの更新経路に乗ります。libx264を含む主要なcodecは有効です。
 
-`mise use -g conda:ffmpeg`のように手動で導入しても、`~/.config/mise/config.toml`は
-bootstrapがリポジトリの宣言で上書きするため、次回以降は`No version is set`で失敗する
-shimが残り、APT版を隠します。手動導入を削除してから確認してください。
-`mise reshim`でshimを削除してもbashのコマンドハッシュは残るため、`hash -r`で破棄してから解決先を確認します。
+`mise use -g conda:ffmpeg`のように手動で導入しても、`~/.config/mise/config.toml`はbootstrapがリポジトリの宣言で上書きするため、次回以降は`No version is set`で失敗するshimが残り、APT版を隠します。手動導入を削除してから確認してください。`mise reshim`でshimを削除してもbashのコマンドハッシュは残るため、`hash -r`で破棄してから解決先を確認します。
 
 ```bash
 mise uninstall conda:ffmpeg
@@ -274,19 +202,9 @@ command -v ffmpeg   # /usr/bin/ffmpeg
 
 ## wl-clipboard（WSLgクリップボード）
 
-Piの画像貼り付け（`Alt+V`）はクリップボードを`wl-paste`（Wayland）→`xclip`（X11）→
-`powershell.exe`（WSL interop）の順で読み取ります。WSLgが有効なWSL2では、Windows側の
-スクリーンショット（`Win+Shift+S`）がWSLgのクリップボードbridge経由でWayland側には
-`image/bmp`として見え、Piが内部でPNGへ変換して添付します。
+Piの画像貼り付け（`Alt+V`）はクリップボードを`wl-paste`（Wayland）→`xclip`（X11）→`powershell.exe`（WSL interop）の順で読み取ります。WSLgが有効なWSL2では、Windows側のスクリーンショット（`Win+Shift+S`）がWSLgのクリップボードbridge経由でWayland側には`image/bmp`として見え、Piが内部でPNGへ変換して添付します。
 
-このため`wl-clipboard`を`base_apt_packages`に追加しています（issue #178）。従来は
-`wl-paste`も`xclip`も未導入のため、クリップボード読み取りがWSL interop経由の
-`powershell.exe`に依存し、binfmt_miscの登録消失（`Exec format error`）で`Alt+V`の
-画像貼り付けが無言で失敗していました。`wl-clipboard`を導入すると`wl-paste`が先に成功
-するため、WSLInteropが停止していても画像を読み取れます。失敗モードがほぼ直交する
-（WSLg停止 vs interop喪失）ため、実質的な二重化です。副次効果としてPiのテキスト
-貼り付けや`/copy`（`wl-copy`経路）も安定化します。なお`.wslconfig`でWSLgを無効化
-すると本経路は使えません。
+このため`wl-clipboard`を`base_apt_packages`に追加しています（issue #178）。従来は`wl-paste`も`xclip`も未導入のため、クリップボード読み取りがWSL interop経由の`powershell.exe`に依存し、binfmt_miscの登録消失（`Exec format error`）で`Alt+V`の画像貼り付けが無言で失敗していました。`wl-clipboard`を導入すると`wl-paste`が先に成功するため、WSLInteropが停止していても画像を読み取れます。失敗モードがほぼ直交する（WSLg停止 vs interop喪失）ため、実質的な二重化です。副次効果としてPiのテキスト貼り付けや`/copy`（`wl-copy`経路）も安定化します。なお`.wslconfig`でWSLgを無効化すると本経路は使えません。
 
 導入後は次で確認できます。
 
@@ -295,54 +213,27 @@ wl-paste --list-types
 ./tests/wl-clipboard-smoke.sh
 ```
 
-`Win+Shift+S`でスクリーンショットを撮った直後に`wl-paste --list-types`へ
-`image/bmp`（または`image/png`）が含まれていれば、Piの`Alt+V`で画像を貼り付けられます。
-WSLInterop停止状態（`powershell.exe`が`Exec format error`になる状態）でも同じく有効です。
+`Win+Shift+S`でスクリーンショットを撮った直後に`wl-paste --list-types`へ`image/bmp`（または`image/png`）が含まれていれば、Piの`Alt+V`で画像を貼り付けられます。WSLInterop停止状態（`powershell.exe`が`Exec format error`になる状態）でも同じく有効です。
 
-`systemd-binfmt.service`のfailedやシステム全体のdegradedは、必ずしも登録消失を意味しません。
-[WSLのbinfmtエラーとWindows interop](#wslのbinfmtエラーとwindows-interop)の手順で、
-Windows実行ファイルの実行可否と登録状態を切り分けてください。
+`systemd-binfmt.service`のfailedやシステム全体のdegradedは、必ずしも登録消失を意味しません。[WSLのbinfmtエラーとWindows interop](#wslのbinfmtエラーとwindows-interop)の手順で、Windows実行ファイルの実行可否と登録状態を切り分けてください。
 
 ## 日本語フォント（CJKフォールバック）
 
-WSLに`fonts-wqy-zenhei`が入っていると、その`/etc/fonts/conf.d/64-wqy-zenhei.conf`が
-`serif` / `sans-serif` / `monospace`の`prefer`へ中国語フォントWenQuanYi Zen Heiを挿します。
-WenQuanYi Zen Heiは`ja`をサポート対象として宣言しているため、Chromium系ツール
-（playwright-cli、Chrome、Electron）のCJKフォールバックが中国語字形になり、「置換先」の
-`置`などが日本語と異なる字形で描画されます。
+WSLに`fonts-wqy-zenhei`が入っていると、その`/etc/fonts/conf.d/64-wqy-zenhei.conf`が`serif` / `sans-serif` / `monospace`の`prefer`へ中国語フォントWenQuanYi Zen Heiを挿入します。WenQuanYi Zen Heiは`ja`をサポート対象として宣言しているため、Chromium系ツール（playwright-cli、Chrome、Electron）のCJKフォールバックが中国語字形になり、「置換先」の`置`などが日本語と異なる字形で描画されます。
 
-この環境のChrome for Testing 152では、`lang=ja`を条件にしたfontconfigルール
-（`70-fonts-noto-cjk.conf`と同じ書き方）がCJKフォールバックに効きませんでした。
-Skiaのfontconfig backendはBCP-47から`FC_LANG`を立てる実装があり、Chromiumの経路しだいで
-変わる部分です。そこで`home/dot_config/fontconfig/fonts.conf`
-（実配置先`~/.config/fontconfig/fonts.conf`）で
-generic familyの並びそのものに手を入れ、WenQuanYi Zen Heiより前にNoto Sans / Serif /
-Mono CJK JPを置いています。Latinは従来どおりDejaVuを先に残すため、英字の見た目は
-変わりません。prefer先の実体は`base_apt_packages`の`fonts-noto-cjk`（約89MiB）で
-導入します。
+この環境のChrome for Testing 152では、`lang=ja`を条件にしたfontconfigルール（`70-fonts-noto-cjk.conf`と同じ書き方）がCJKフォールバックに効きませんでした。Skiaのfontconfig backendにはBCP-47から`FC_LANG`を立てる実装があり、この挙動はChromiumの経路しだいで変わります。そこで`home/dot_config/fontconfig/fonts.conf`（実配置先`~/.config/fontconfig/fonts.conf`）でgeneric familyの並びそのものに手を入れ、WenQuanYi Zen Heiより前にNoto Sans / Serif / Mono CJK JPを置いています。Latinは従来どおりDejaVuを先に残すため、英字の見た目は変わりません。prefer先の実体は`base_apt_packages`の`fonts-noto-cjk`（約89MiB）で導入します。
 
-`fonts-noto-cjk`を入れるだけでは並びは変わりません（`64-wqy-zenhei.conf`の`prefer`が
-勝つ）。実機では導入直後の`fc-match 'sans-serif:charset=76f4'`が`WenQuanYi Zen Hei`の
-ままで、この`fonts.conf`を適用して初めて`Noto Sans CJK JP`になりました。
+`fonts-noto-cjk`を入れるだけでは並びは変わりません（`64-wqy-zenhei.conf`の`prefer`が勝ちます）。実機では導入直後の`fc-match 'sans-serif:charset=76f4'`が`WenQuanYi Zen Hei`のままで、この`fonts.conf`を適用して初めて`Noto Sans CJK JP`になりました。
 
-この設定のトレードオフとして、ChromiumのCJKフォールバックは言語を問わず
-Noto CJK JPの字形になります。中国語ページもSC字形ではなく日本語字形で描画され、
-`lang`を渡すfontconfig利用側（Pango系など）は`lang=zh-cn`でSCを選ぶので影響を
-受けません。`fonts-wqy-zenhei`は削除すると他の利用側への影響が広く、戻しにくい
-ため残しますが、残してもChromiumの中国語ページの描画はWQYには戻りません。
+この設定のトレードオフとして、ChromiumのCJKフォールバックは言語を問わずNoto CJK JPの字形になり、中国語ページもSC字形ではなく日本語字形で描画されます。一方、`lang`を渡すfontconfig利用側（Pango系など）は`lang=zh-cn`でSCを選ぶため影響を受けません。`fonts-wqy-zenhei`は削除すると他の利用側への影響が広く、戻しにくいため残していますが、残してもChromiumの中国語ページの描画はWQYには戻りません。
 
 ![設定前: WenQuanYi Zen Hei（中国語字形）](./images/fontconfig-cjk-before.png)
 
 ![設定後: Noto Sans CJK JP（日本語字形）](./images/fontconfig-cjk-after.png)
 
-上は設定前（WenQuanYi Zen Hei）、下は設定後（Noto Sans CJK JP）。`置`の上部、`直`の
-下端、`令`の最終画、`骨`の内側で字形の差が分かります。どちらも`font-family: system-ui,
-sans-serif`のChromiumスクリーンショット。
+上は設定前（WenQuanYi Zen Hei）、下は設定後（Noto Sans CJK JP）です。`置`の上部、`直`の下端、`令`の最終画、`骨`の内側で字形の差が分かります。どちらも`font-family: system-ui, sans-serif`で描画したChromiumのスクリーンショットです。
 
-このファイルはchezmoiが丸ごと管理するため、手元で追記した`<alias>`は次回の
-`chezmoi apply`で上書きされます。日本語フォントを変える場合は
-`home/dot_config/fontconfig/fonts.conf`のfamily名を差し替え、置き換え先も
-`base_apt_packages`へ追加してください。
+このファイルはchezmoiが丸ごと管理するため、手元で追記した`<alias>`は次回の`chezmoi apply`で上書きされます。日本語フォントを変える場合は`home/dot_config/fontconfig/fonts.conf`のfamily名を差し替え、置き換え先も`base_apt_packages`へ追加してください。
 
 導入後は次で確認できます。
 
@@ -352,10 +243,7 @@ fc-match 'sans-serif:charset=76f4'   # 直 (U+76F4)。Chromium相当の文字単
 ./tests/fontconfig-smoke.sh
 ```
 
-1行目が`Noto Sans CJK JP`ならOKです。`fc-match "sans-serif:lang=ja"`の結果だけでは
-判断できません。langを条件にしたルールが効かない環境では、これがNotoを返してもCJKの
-描画は中国語字形のままになる場合があります。最終確認はChromiumで`直`と`令`を含む
-ページを描画して字形を見ることです。
+1行目が`Noto Sans CJK JP`ならOKです。`fc-match "sans-serif:lang=ja"`の結果だけでは判断できません。`lang`を条件にしたルールが効かない環境では、これがNotoを返してもCJKの描画は中国語字形のままになる場合があります。最終確認はChromiumで`直`と`令`を含むページを描画して字形を見ることです。
 
 ## 開発時の確認
 
@@ -412,7 +300,7 @@ CLIツールの用途と基本的な起動方法は[CLIツールガイド](cli-t
 
 `provisioning/mise/config.toml`はグローバルmise設定の配布元、`provisioning/mise/mise.lock`はUbuntu 26.04 x86_64で検証する実バージョンとダウンロード情報を保持します。これらはmiseのプロジェクト設定として検出されないパスに置き、bootstrapが`~/.config/mise/`へ配置します。Herdr以外はbootstrapがlocked modeで導入するため、lockfileにない版への暗黙更新は行いません。HerdrはAI CLIとしての更新頻度を優先し、bootstrapごとに`latest`を解決してローカルのlockfileを更新します。
 
-Pi本体はmiseのtool定義および`mise.lock`では管理しません。`personal`の`update-ai`がmise管理のNode.js/npm環境へ入り、Safe-chain経由で`@earendil-works/pi-coding-agent@latest`を`--ignore-scripts`付きで導入・更新します。このinstallは[Safe-chainの節](#aikido-safe-chain)の`--safe-chain-skip-minimum-package-age`でageゲートだけを外し、malware検査は有効なまま最新版を入れます。Piを選択したときは続けてPi公式Package managerで`npm:pi-web-access`、`npm:pi-codex-image-gen`、`npm:@howaboua/pi-codex-conversion`、`npm:@ogulcancelik/pi-session-recall`をglobal packageとして導入・更新します。これらのPi Packageはageゲートを維持します。
+Pi本体はmiseのtool定義および`mise.lock`では管理しません。`personal`の`update-ai`がmise管理のNode.js/npm環境へ入り、Safe-chain経由で`@earendil-works/pi-coding-agent@latest`を`--ignore-scripts`付きで導入・更新します。このinstallは[Safe-chainの節](#safe-chain)の`--safe-chain-skip-minimum-package-age`でageゲートだけを外し、malware検査は有効なまま最新版を入れます。Piを選択したときは続けてPi公式Package managerで`npm:pi-web-access`、`npm:pi-codex-image-gen`、`npm:@howaboua/pi-codex-conversion`、`npm:@ogulcancelik/pi-session-recall`をglobal packageとして導入・更新します。これらのPi Packageはageゲートを維持します。
 
 更新時は、Ubuntu 26.04 x86_64で次を実行し、差分と動作を確認します。
 
@@ -425,13 +313,13 @@ MISE_CONFIG_DIR="$PWD/provisioning/mise" mise lock -g --platform linux-x64
 MISE_CONFIG_DIR="$PWD/provisioning/mise" MISE_LOCKED=1 mise install
 ```
 
-Playwright CLI の Chromium は、`base` Role の mise tool 導入後に CLI が要求する revision を `playwright-cli install-browser chromium` で揃えます。手動で `mise upgrade` を実行した場合は、次回 smoke の headless `about:blank` open→close で revision のズレやブラウザ不足を検知します。
+Playwright CLIのChromiumは、`base` roleのmise tool導入後にCLIが要求するrevisionを`playwright-cli install-browser chromium`で揃えます。手動で`mise upgrade`を実行した場合は、次回smokeのheadless `about:blank` open→closeでrevisionのずれやブラウザ不足を検知します。
 
 ```bash
 ./tests/playwright-cli-smoke.sh
 ```
 
-smoke が失敗した場合は、次の1コマンドで Chromium を再同期してから smoke を再実行します。
+smokeが失敗した場合は、次の1コマンドでChromiumを再同期してからsmokeを再実行します。
 
 ```bash
 playwright-cli install-browser chromium
@@ -448,7 +336,7 @@ type -a nvim
 mise which nvim
 ```
 
-プラグイン更新の担当者は、Neovimで`:Lazy update`を実行し、生成された`lazy-lock.json`の差分と上記smoke testを確認してください。Masonで導入するLSP serverとTreesitter parserは生成物のためGit管理しません。
+プラグイン更新の担当者は、Neovimで`:Lazy update`を実行し、生成された`lazy-lock.json`の差分と上記smoke testを確認してください。Masonで導入するLSPサーバーとTreesitterパーサーは生成物のためGit管理しません。
 
 ### LSPサーバー
 
@@ -456,7 +344,7 @@ Mason経由で次の4つのLSPサーバーを導入・管理します。
 
 | サーバー | Masonパッケージ名 | 用途 |
 |---|---|---|
-| lua_ls | `lua-language-server` | Lua (Neovim設定) |
+| lua_ls | `lua-language-server` | Lua（Neovim設定） |
 | ts_ls | `typescript-language-server` | TypeScript / JavaScript |
 | jsonls | `json-lsp` | JSON |
 | bashls | `bash-language-server` | Bashスクリプト |
@@ -465,18 +353,18 @@ Mason経由で次の4つのLSPサーバーを導入・管理します。
 
 ### Treesitterパーサー管理方針
 
-nvim-treesitterは `main` ブランチを使用します（`master` はアーカイブ済み）。Neovim 0.12以降の組み込みTreesitterでハイライト・インデントを有効化し、プラグインはパーサー管理に専念します。パーサーのコンパイルには `tree-sitter` CLI (>= 0.26.1) が必須で、miseで管理します。
+nvim-treesitterは`main`ブランチを使用します（`master`はアーカイブ済み）。Neovim 0.12以降の組み込みTreesitterでハイライト・インデントを有効化し、プラグインはパーサー管理に専念します。パーサーのコンパイルには`tree-sitter` CLI（>= 0.26.1）が必須で、miseで管理します。
 
-管理パーサー (13個): bash, json, lua, markdown, markdown_inline, query, vim, vimdoc, javascript, typescript, tsx, yaml, toml
+管理パーサー（13個）: bash, json, lua, markdown, markdown_inline, query, vim, vimdoc, javascript, typescript, tsx, yaml, toml
 
-パーサーの追加はsmoke testのインストールスクリプトとファイル存在確認の更新をセットで行います。`:TSInstall` は非同期のため、headless smoke testではLuaから`require("nvim-treesitter").install()`を呼び出し`vim.wait`で完了を確認します。
+パーサーの追加はsmoke testのインストールスクリプトとファイル存在確認の更新をセットで行います。`:TSInstall`は非同期のため、headless smoke testではLuaから`require("nvim-treesitter").install()`を呼び出し`vim.wait`で完了を確認します。
 
 ### WSLクリップボード連携
 
 WSL環境では`/proc/version`を確認し、Windows側の`clip.exe`と`powershell.exe`が利用可能であれば`vim.g.clipboard`にWSL専用のcopy/pasteコマンドを設定します。
 
-- **copy**: `clip.exe` (レジスタ `"+"` と `"*"` の両方)
-- **paste**: `powershell.exe -NoLogo -NoProfile -Command [Console]::Out.Write((Get-Clipboard -Raw).replace("`r", ""))` (レジスタ `"+"` と `"*"` の両方、CRLF除去済み)
+- **copy**: `clip.exe`（レジスタ`"+"`と`"*"`の両方）
+- **paste**: `powershell.exe -NoLogo -NoProfile -Command [Console]::Out.Write((Get-Clipboard -Raw).replace("`r", ""))`（レジスタ`"+"`と`"*"`の両方、CRLF除去済み）
 - **cache_enabled = 0**: 更新検出を毎回行う
 
 WSLまたはclipboardコマンドが利用できない環境では、Neovimの自動プロバイダー検出へフォールバックし、起動を妨げません。基本設定として`clipboard=unnamedplus`を維持します。
@@ -492,7 +380,7 @@ WSLまたはclipboardコマンドが利用できない環境では、Neovimの�
 | `[d` / `]d` | 前/次のdiagnosticへジャンプ |
 | `<leader>q` | diagnostic一覧表示 |
 
-#### ファイルツリー (nvim-tree)
+#### ファイルツリー（nvim-tree）
 
 | キー | 機能 |
 |---|---|
@@ -502,7 +390,7 @@ WSLまたはclipboardコマンドが利用できない環境では、Neovimの�
 | `yp` | 相対パスをコピー |
 | `yP` | 絶対パスをコピー |
 
-#### バッファ操作 (Bufferline)
+#### バッファ操作（Bufferline）
 
 | キー | 機能 |
 |---|---|
@@ -511,7 +399,7 @@ WSLまたはclipboardコマンドが利用できない環境では、Neovimの�
 | `<leader>bp` | バッファピッカー |
 | `<leader>bc` | 現在のバッファを閉じる |
 | `<leader>bo` | 他のバッファを閉じる |
-| `<leader>1`~`<leader>9` | 指定位置のバッファへ移動 |
+| `<leader>1`〜`<leader>9` | 指定位置のバッファへ移動 |
 
 #### LSP
 
@@ -522,23 +410,23 @@ WSLまたはclipboardコマンドが利用できない環境では、Neovimの�
 | `K` | ホバー表示 |
 | `<leader>rn` | リネーム |
 | `<leader>ca` | コードアクション |
-| `<leader>lf` | フォーマット (非同期) |
+| `<leader>lf` | フォーマット（非同期） |
 
 #### その他
 
 | キー | 機能 |
 |---|---|
 | `<leader>m` | Masonを開く |
-| `<leader>ff` | ファイル検索 (Telescope) |
-| `<leader>fg` | grep検索 (Telescope) |
-| `<leader>fb` | バッファ一覧 (Telescope) |
-| `<leader>fh` | ヘルプ検索 (Telescope) |
+| `<leader>ff` | ファイル検索（Telescope） |
+| `<leader>fg` | grep検索（Telescope） |
+| `<leader>fb` | バッファ一覧（Telescope） |
+| `<leader>fh` | ヘルプ検索（Telescope） |
 
-Catppuccin Mocha colorschemeを使用し、lualine (global statusline)、nvim-scrollbar (cursor/diagnostic/gitsigns/handle表示、searchハイライト連携なし)、Gitsigns (current line blame、1000ms遅延) を統合します。
+Catppuccin Mocha colorschemeを使用し、lualine（global statusline）、nvim-scrollbar（cursor/diagnostic/gitsigns/handle表示、searchハイライト連携なし）、Gitsigns（current line blame、1000ms遅延）を統合します。
 
 ### 自動テストとWSL手動確認
 
-headlessのsmoke testはプラグイン同期、4つのLSPサーバー、13個のTreesitterパーサー、プラグイン読込、オプション値、キーマップ、clipboard設定、`vim.deprecated`を検証します。
+headlessのsmoke testはプラグイン同期、4つのLSPサーバー、13個のTreesitterパーサー、プラグイン読み込み、オプション値、キーマップ、clipboard設定、`vim.deprecated`を検証します。
 
 ```bash
 ./tests/neovim-smoke.sh
@@ -546,10 +434,10 @@ headlessのsmoke testはプラグイン同期、4つのLSPサーバー、13個�
 
 WSL環境での手動確認は、Windows側のクリップボード連携を検証します。
 
-1. Neovimでテキストをyank (`y`)
-2. Windows側のアプリケーションで貼り付け (`Ctrl+V`) できることを確認
-3. Windows側でテキストをコピー (`Ctrl+C`)
-4. Neovimで貼り付け (`p`) できることを確認
+1. Neovimでテキストをyank（`y`）します。
+2. Windows側のアプリケーションで貼り付け（`Ctrl+V`）できることを確認します。
+3. Windows側でテキストをコピー（`Ctrl+C`）します。
+4. Neovimで貼り付け（`p`）できることを確認します。
 
 クリップボードが動作しない場合は、WSL側で`clip.exe`と`powershell.exe`が利用可能か確認してください。
 
@@ -561,7 +449,7 @@ cat /proc/version | grep -i microsoft
 
 ## Yazi
 
-Yazi本体はmise、`~/.config/yazi/yazi.toml`とpackage宣言はchezmoiで管理します。標準テーマと標準キーマップを使い、plugin本体、flavor本体、cache、履歴、preview生成物、runtime stateはGit管理しません。fresh HOME相当の設定読込は次で確認できます。
+Yazi本体はmise、`~/.config/yazi/yazi.toml`とpackage宣言はchezmoiで管理します。標準テーマと標準キーマップを使い、plugin本体、flavor本体、cache、履歴、preview生成物、runtime stateはGit管理しません。fresh HOME相当の設定読み込みは次で確認できます。
 
 ```bash
 ./tests/yazi-smoke.sh
@@ -571,7 +459,11 @@ pluginやflavorを追加・更新する場合は`package.toml`の宣言を更新
 
 ## HerdrとAI CLI
 
-Herdr本体はmiseで管理します。Herdrはbootstrapごとに`latest`を解決するため、リポジトリのlockfileに記録されたHerdr版は固定値として扱いません。Claude Code、Codex CLI、OpenCode、Pi、Antigravity CLIは`personal`プロファイルだけで導入し、`personal_ai_tools`で選択されたCLIだけにHerdr公式integrationを導入します。integrationはAI CLI本体の導入後に`herdr integration install <agent>`で設定し、`herdr integration status`で選択対象が`current`であることを検証します。選択から外れた既存integrationは自動削除しません。廃止した`cagent`も例外ではなく、bootstrapが削除するのはrepo管理の`~/.config/cagent/config.yaml`だけです。`mise`で導入したcagent CLI本体と`~/.config/cagent`配下の残置物は残るため、不要なら手動で削除します（具体的なコマンドは後述）。`base`プロファイルではAI CLI本体・integrationとも導入しません。PiとCodex CLIはnpmをSafe-chain経由で`--ignore-scripts`付きで導入します。Claude CodeとOpenCodeは各公式installerで最新版を導入します。Antigravity CLI（`agy`）は公式installerで導入し、2回目以降は`agy update`で更新します（installerは`~/.local/bin/agy`が既にあると何もせず終了するため、再実行では更新されません）。CLI内蔵のbackground updaterは`init.bash`の`AGY_CLI_DISABLE_AUTO_UPDATE`で停止し、更新主体を`update-ai`へ一本化します。Herdr integration名は`antigravity-cli`で、tool名と一致しないため`personal_herdr_integration_names`で対応づけます。OpenCodeはv2系（`https://opencode.ai/v2/install`、パッケージは`@opencode/cli`）を使い、v1系のinstallerは使いません。v1へ戻す場合はバイナリと設定をv1形式へ揃えます（手順は後述）。AI CLIの認証は手動です。
+Herdr本体はmiseで管理します。Herdrはbootstrapごとに`latest`を解決するため、リポジトリのlockfileに記録されたHerdr版は固定値として扱いません。Claude Code、Codex CLI、OpenCode、Pi、Antigravity CLIは`personal`プロファイルだけで導入し、`personal_ai_tools`で選択されたCLIだけにHerdr公式integrationを導入します。integrationはAI CLI本体の導入後に`herdr integration install <agent>`で設定し、`herdr integration status`で選択対象が`current`であることを検証します。選択から外れた既存integrationは自動削除しません。廃止した`cagent`も例外ではなく、bootstrapが削除するのはリポジトリ管理の`~/.config/cagent/config.yaml`だけです。`mise`で導入したcagent CLI本体と`~/.config/cagent`配下の残置物は残るため、不要なら手動で削除します（具体的なコマンドは後述）。`base`プロファイルではAI CLI本体・integrationとも導入しません。
+
+各AI CLIの導入・更新方式は次のとおりです。PiとCodex CLIはnpmをSafe-chain経由で`--ignore-scripts`付きで導入します。Claude CodeとOpenCodeは各公式installerで最新版を導入します。Antigravity CLI（`agy`）は公式installerで導入し、2回目以降は`agy update`で更新します（installerは`~/.local/bin/agy`が既にあると何もせず終了するため、再実行では更新されません）。Antigravity CLI内蔵のbackground updaterは`init.bash`の`AGY_CLI_DISABLE_AUTO_UPDATE`で停止し、更新主体を`update-ai`へ一本化します。Herdr integration名は`antigravity-cli`でtool名と一致しないため、`personal_herdr_integration_names`で対応づけます。
+
+OpenCodeはv2系（`https://opencode.ai/v2/install`、パッケージは`@opencode/cli`）を使い、v1系のinstallerは使いません。v1へ戻す場合はバイナリと設定をv1形式へ揃えます（手順は後述）。なお、各AI CLIの認証は手動で行います。
 
 Herdr integrationが生成するhook/pluginはHerdrが所有し、chezmoi sourceには含めません。AI CLIの既存設定本体は、現在の所有関係を維持します。
 
@@ -599,7 +491,7 @@ git clone https://github.com/u7chan/herdr-file-viewer ~/workspace/herdr-file-vie
 
 このリポジトリのmise設定はGoをpinしていないため、freshな環境では`go build`がそのままでは通りません（`go`が未導入なら`go: command not found`、miseにGoがあってもpinが無ければ`No version is set for shim: go`で失敗します）。Goが未導入/未pinの場合は、上記のように`mise exec go@1.27.0 -- ...`でtoolchainを一時導入してからビルドします（バージョンはプラグインの`go.mod`の`toolchain`に合わせます）。Goをpin済みの環境では`CGO_ENABLED=0 go build -trimpath -o bin/herdr-file-viewer ./cmd/herdr-file-viewer`のままで構いません。
 
-キーバインドは`home/dot_config/herdr/config.toml`（chezmoi管理）で、`prefix+f`をファイルビューアに割り当てます。プラグインが未リンクの環境ではこのキーは動作しないため、先にリンクを復元してください。`~/.config/herdr/.secrets`等のトークン・webhookはユーザーruntimeとして扱い、リポジトリにも配布物にも含めません（Herdr所有の`~/.config/herdr/plugins/config/`も同様に管理しません）。
+キーバインドは`home/dot_config/herdr/config.toml`（chezmoi管理）で、`prefix+f`をファイルビューアに割り当てます。プラグインが未リンクの環境ではこのキーは動作しないため、先にリンクを復元してください。`~/.config/herdr/.secrets`などのトークン・webhookはユーザーruntimeとして扱い、リポジトリにも配布物にも含めません（Herdr所有の`~/.config/herdr/plugins/config/`も同様に管理しません）。
 
 | Agent | Herdrが生成・更新するruntime artifact | chezmoiの管理範囲 |
 |---|---|---|
@@ -607,17 +499,24 @@ git clone https://github.com/u7chan/herdr-file-viewer ~/workspace/herdr-file-vie
 | Codex CLI | `~/.codex/hooks.json`、`~/.codex/herdr-agent-state.sh` | 管理しない。設定・model catalog・auth・session・履歴はユーザーruntime |
 | Antigravity CLI | `~/.gemini/config/hooks/herdr-agent-state.sh`、`~/.gemini/config/hooks.json` | 管理しない。`~/.gemini/antigravity-cli/`（`antigravity-oauth-token`・会話DB・履歴・ログ・updater）と`~/.gemini/config/`（`config.json`・`mcp_config.json`・`projects/`）はagyのruntimeとして扱う。Herdrが書く`hooks.json`と`hooks/`だけはHerdr所有 |
 | OpenCode | `~/.config/opencode/plugins/herdr-agent-state.js`、`~/.config/opencode/cli.json`、`~/.config/opencode/tui.jsonc`、`~/.config/opencode/herdr-tui-session.js`、`~/.config/opencode/herdr-opencode/`、`~/.config/opencode/package.json` / `package-lock.json` / `node_modules` / `.gitignore`（OpenCode 2のTUIプラグイン登録は`cli.json`が正本で、`tui.jsonc`はv1の残置物） | `~/.config/opencode/opencode.json` |
-| Pi | `~/.pi/agent/extensions/herdr-agent-state.ts` | ユーザー設定・`~/.pi/agent/sessions/**`・履歴は管理しない。ただしPi選択時のみchezmoiが管理するのは4ファイルのみ: WSL2/Windows Terminal向けキーバインド（画像貼り付け`Alt+V`、メッセージキュー復元`Alt+Up`）の`~/.pi/agent/keybindings.json`、openai-codexのモデル別context budget（`modelOverrides`、コンパクション費用対策）の`~/.pi/agent/models.json`、pi-web-accessのcuratorを開かない`workflow: "auto-summary"`デフォルトを`create`属性で配布する`~/.pi/agent/web-search.json`（既存ファイルは上書きしないため、API key等の手動追加はユーザーruntime）、チャット出力のIssue / PR番号・コミットSHAをマークダウンリンクにするユーザー全体の指示を配布する`~/.pi/agent/AGENTS.md`。Pi Packageのsession recallもglobal user runtimeとして扱う |
+| Pi | `~/.pi/agent/extensions/herdr-agent-state.ts` | ユーザー設定・`~/.pi/agent/sessions/**`・履歴は管理しない。ただしPi選択時のみchezmoiが管理するのは4ファイルのみ: WSL2/Windows Terminal向けキーバインド（画像貼り付け`Alt+V`、メッセージキュー復元`Alt+Up`）の`~/.pi/agent/keybindings.json`、openai-codexのモデル別context budget（`modelOverrides`、コンパクション費用対策）の`~/.pi/agent/models.json`、pi-web-accessのcuratorを開かない`workflow: "auto-summary"`デフォルトを`create`属性で配布する`~/.pi/agent/web-search.json`（既存ファイルは上書きしないため、API keyなどの手動追加はユーザーruntime）、チャット出力のIssue / PR番号・コミットSHAをマークダウンリンクにするユーザー全体の指示を配布する`~/.pi/agent/AGENTS.md`。Pi Packageのsession recallもglobal user runtimeとして扱う |
 
 auth、履歴、DB、session、cache、ログ、Herdr生成stateはGit管理しません。Claude Codeのstatus lineは`~/.claude/statusline/statusline.sh`がstatusLine JSONにgitのブランチ名を添えて`statusline.jq`へ渡し、Issue・PR・model・ctx・prompt cache・rate limitを1行に組み立てます。表示には`jq`とNerd Fontのアイコンが必要です（フォントは[Windows Terminalの設定](windows-terminal.md)を参照）。OpenCode 2ではTUIプラグインの登録先が`~/.config/opencode/cli.json`へ変わり、このファイルはHerdrが更新するruntimeとしてリポジトリの管理対象に含めません。Herdr公式integrationの詳細な対象パスとnative session restoreの条件は[公式integrationドキュメント](https://herdr.dev/docs/integrations/)を参照してください。
 
 PiのHerdr extensionとPi Packagesは別の管理境界にあり、前者はHerdr、後者はPi Package managerが所有します。Package導入時も`~/.pi/agent/extensions/herdr-agent-state.ts`を上書きせず、Piの組み込みツール登録を変更しません。
 
-Pi本体と4つのPi Packageの更新入口は`update-ai --pi`です。`personal_ai_tools`に`pi`が含まれるbootstrapでは同じ処理が走り、`myupdate`も設定された選択対象を`update-ai`へ渡します。Piはv0.84.2以上、Node.jsはv22.19以上を前提とし、各Packageが未導入なら`pi install <source>`、導入済みなら`pi update <source>`を実行します。Pi本体のinstallだけがageゲートを外し、malware検査は本体とPackageの両方で有効なままです。適用範囲の詳細は[Safe-chainの節](#aikido-safe-chain)を参照してください。Packageの詳細な用途、要件、設定所有権、責務境界は[Pi Packages一覧](pi-packages.md)を正本とします。
+Pi本体と4つのPi Packageの更新入口は`update-ai --pi`です。`personal_ai_tools`に`pi`が含まれるbootstrapでは同じ処理が走り、`myupdate`も設定された選択対象を`update-ai`へ渡します。Piはv0.84.2以上、Node.jsはv22.19以上を前提とし、各Packageが未導入なら`pi install <source>`、導入済みなら`pi update <source>`を実行します。Pi本体のinstallだけがageゲートを外し、malware検査は本体とPackageの両方で有効なままです。適用範囲の詳細は[Safe-chainの節](#safe-chain)を参照してください。Packageの詳細な用途、要件、設定所有権、責務境界は[Pi Packages一覧](pi-packages.md)を正本とします。
 
 `update-ai`はPi公式の`npmCommand`を`["mise", "exec", "node", "--", "safe-chain", "npm"]`へ設定し、既存の`settings.json`をJSONとして読み戻してこのキーだけをatomicにmergeします。Packageの登録、`~/.pi/agent/npm/`、`~/.pi/agent/sessions/**`、`~/.pi/agent/session-recall.json`、その他のユーザー設定はPiまたはユーザーが所有し、chezmoiは管理しません。
 
-chezmoiがPiユーザー設定として管理する例外は4ファイルです。1つ目がWSL2/Windows Terminal向けのPiキーバインドです。Windows Terminalは`Ctrl+V`を自身で処理するため、Piの`app.clipboard.pasteImage`を`Alt+V`へ、`app.message.dequeue`を`Alt+Up`へ割り当てた`home/dot_pi/agent/keybindings.json`をchezmoiが管理します。2つ目が`home/dot_pi/agent/models.json`の`modelOverrides`です。`modelOverrides`は他の設定ファイルに依存せず、piは`~/.pi/agent/models.json`のみを読込み元にします（`~/.pi/config.json`はpiの設定ファイルとして存在しない）。`modelOverrides`はモデルの役割と利用コストに応じたcontext budgetをcontext windowへ反映するものです。GPT-6 Astra / GPT-6.1 Sol / GPT-5.6 Sol / Terraは`contextWindow`を256384へ上書きして自動コンパクションを240,000（`contextWindow - reserveTokens`、既定reserve 16K）で発火させ、GPT-5.6 Luna / GPT-6 Lunaは`contextWindow: 1050000`で最大context window付近まで使えるようにします。budgetの判断理由は[AIモデルのcontext budgetポリシー](ai-model-context-budget.md)を正本とします。3つ目が`home/dot_pi/agent/create_web-search.json`です。pi-web-access v0.10.4以降の`web_search`はcuratorブラウザが自動オープンしてサマリーのApprove待ちになるため、`create`属性で`workflow: "auto-summary"`だけを配布し、ブラウザを開かずモデル生成サマリーを返します。pi-web-access 0.29.0で設定パスが`~/.pi/web-search.json`からpiのagent dir（`~/.pi/agent/web-search.json`）へ変更されたため、配布先もagent dirとし、旧ファイルが残っていて新パスにファイルが無い場合だけbootstrapがchezmoi apply前に新パスへ移動してから配置します（新旧両方がある場合は移行せず、旧ファイルは残りますが0.29.0以降は読まれません）。`create`属性のため既存ファイルを上書きせず、API key等の手動追加は次回bootstrapでも維持されます。4つ目が`home/dot_pi/agent/AGENTS.md`です。チャット出力でIssue / PR番号やコミットSHAに触れるときにマークダウンリンクとして示し、リンクのowner / repoはカレントディレクトリのoriginから取る規約を、ユーザー全体の指示ファイルとして`~/.pi/agent/AGENTS.md`へ配布します。bootstrapは`personal_ai_tools`に`pi`が含まれる場合だけ`WORKSTATION_PI_SELECTED=true`をchezmoiへ渡して配置し、未選択・baseプロファイルでは`~/.pi/agent/keybindings.json`と`~/.pi/agent/models.json`を削除します（`~/.pi/agent/web-search.json`・`~/.pi/agent/AGENTS.md`・旧`~/.pi/web-search.json`も同様に削除します）。完全管理の3ファイル（`keybindings.json`・`models.json`・`AGENTS.md`）はローカルで直接編集した内容が次回bootstrap時にリポジトリの宣言状態へ戻りますが、`~/.pi/agent/web-search.json`は`create`属性のため編集内容が維持されます。
+chezmoiがPiユーザー設定として管理する例外は次の4ファイルです。
+
+- `home/dot_pi/agent/keybindings.json`: WSL2/Windows Terminal向けのPiキーバインドです。Windows Terminalは`Ctrl+V`を自身で処理するため、Piの`app.clipboard.pasteImage`を`Alt+V`へ、`app.message.dequeue`を`Alt+Up`へ割り当てています。
+- `home/dot_pi/agent/models.json`: `modelOverrides`を定義します。他の設定ファイルには依存せず、Piは`~/.pi/agent/models.json`だけを読み込み元にします（`~/.pi/config.json`はPiの設定ファイルとして存在しません）。モデルの役割と利用コストに応じたcontext budgetをcontext windowへ反映しており、GPT-6 Astra / GPT-6.1 Sol / GPT-5.6 Sol / Terraは`contextWindow`を256384へ上書きして自動コンパクションを240,000（`contextWindow - reserveTokens`、既定reserve 16K）で発火させ、GPT-5.6 Luna / GPT-6 Lunaは`contextWindow: 1050000`で最大context window付近まで使えるようにします。budgetの判断理由は[AIモデルのcontext budgetポリシー](ai-model-context-budget.md)を正本とします。
+- `home/dot_pi/agent/create_web-search.json`: pi-web-access v0.10.4以降の`web_search`ではcuratorブラウザが自動で開いてサマリーのApprove待ちになるため、`create`属性で`workflow: "auto-summary"`だけを配布し、ブラウザを開かずモデル生成サマリーを返します。pi-web-access 0.29.0で設定パスが`~/.pi/web-search.json`からPiのagent dir（`~/.pi/agent/web-search.json`）へ変更されたため、配布先もagent dirとしています。旧ファイルが残っていて新パスにファイルが無い場合だけ、bootstrapが`chezmoi apply`前に新パスへ移動してから配置します（新旧両方がある場合は移行せず、旧ファイルは残りますが0.29.0以降は読まれません）。`create`属性のため既存ファイルを上書きせず、API keyなどの手動追加は次回bootstrapでも維持されます。
+- `home/dot_pi/agent/AGENTS.md`: チャット出力でIssue / PR番号やコミットSHAに触れるときにマークダウンリンクとして示し、リンクのowner / repoはカレントディレクトリのoriginから取る規約を、ユーザー全体の指示ファイルとして`~/.pi/agent/AGENTS.md`へ配布します。
+
+bootstrapは`personal_ai_tools`に`pi`が含まれる場合だけ`WORKSTATION_PI_SELECTED=true`をchezmoiへ渡してこれらを配置し、未選択・`base`プロファイルでは`~/.pi/agent/keybindings.json`と`~/.pi/agent/models.json`を削除します（`~/.pi/agent/web-search.json`・`~/.pi/agent/AGENTS.md`・旧`~/.pi/web-search.json`も同様に削除します）。完全管理の3ファイル（`keybindings.json`・`models.json`・`AGENTS.md`）はローカルで直接編集した内容が次回bootstrap時にリポジトリの宣言状態へ戻りますが、`~/.pi/agent/web-search.json`は`create`属性のため編集内容が維持されます。
 
 ```bash
 update-ai
@@ -629,9 +528,9 @@ chezmoiが管理するのは`~/.config/opencode/opencode.json`などのallowlist
 
 Codex CLIは`personal_ai_tools`の既定対象に含まれ、`update-ai --codex`で個別に導入・更新できます。[公式npm package](https://github.com/openai/codex#installing-and-running-codex-cli)の`@openai/codex`を、mise管理のNode.js/npmとSafe-chain経由で`--ignore-scripts`付きで導入します。ageゲートは維持し、`npm_config_before`で「現在時刻 - minimum package age（既定48時間）- 1時間」までに公開されたバージョンを解決します。`home/dot_codex/`の設定管理は復活させず、`~/.codex/config.toml`とmodel catalog、auth・session・履歴はユーザー管理のまま保持します。bootstrapによる旧Codex設定の削除も行いません。
 
-Antigravity CLI（`agy`）も`personal_ai_tools`の既定対象で、`WORKSTATION_PERSONAL_AI_TOOLS=antigravity ./bootstrap personal`のようにsubsetでも選べます。導入は[公式installer](https://antigravity.google/docs/getting-started/)（`curl -fsSL https://antigravity.google/cli/install.sh | bash`）で、installerは`~/.local/bin/agy`が既にあると`already installed`で終了するため更新には使えません。そのため`update-ai --antigravity`は、未導入ならinstaller、導入済みなら`agy update`を実行します。CLIは既定で15分間隔のbackground self-updaterを持ちますが、`init.bash`の`AGY_CLI_DISABLE_AUTO_UPDATE=true`で停止し、更新主体を`update-ai`（`myupdate`）へ一本化します（Claude Codeの`DISABLE_AUTOUPDATER`と同じ方針）。`agy update`はこの変数の影響を受けず、明示実行では常に最新版を確認します。
+Antigravity CLI（`agy`）も`personal_ai_tools`の既定対象で、`WORKSTATION_PERSONAL_AI_TOOLS=antigravity ./bootstrap personal`のようにsubsetでも選べます。導入は[公式installer](https://antigravity.google/docs/getting-started/)（`curl -fsSL https://antigravity.google/cli/install.sh | bash`）で行いますが、installerは`~/.local/bin/agy`が既にあると`already installed`で終了するため更新には使えません。そのため`update-ai --antigravity`は、未導入ならinstaller、導入済みなら`agy update`を実行します。CLIは既定で15分間隔のbackground self-updaterを持ちますが、`init.bash`の`AGY_CLI_DISABLE_AUTO_UPDATE=true`で停止し、更新主体を`update-ai`（`myupdate`）へ一本化します（Claude Codeの`DISABLE_AUTOUPDATER`と同じ方針）。`agy update`はこの変数の影響を受けず、明示実行では常に最新版を確認します。
 
-`~/.gemini/antigravity-cli/antigravity-oauth-token`（mode 600）はOAuthトークンの保存先で、WSL2ではkeyringではなくこのファイルが使われます。そのため`gnome-keyring`等のsecret-service daemonは不要です。このファイルと会話DB・履歴・ログ・`~/.gemini/config/`配下のagy設定はユーザーruntimeとしてGit管理しません（Herdr所有の`~/.gemini/config/hooks.json`と`hooks/`を除く）。installerは`~/.bashrc`と`~/.profile`へ`# Added by Antigravity CLI installer`付きのPATH追記を行うため、`personal` roleがその行を削除してchezmoi管理の`init.bash`へ一本化します。
+`~/.gemini/antigravity-cli/antigravity-oauth-token`（mode 600）はOAuthトークンの保存先で、WSL2ではkeyringではなくこのファイルが使われます。そのため`gnome-keyring`などのsecret-service daemonは不要です。このファイルと会話DB・履歴・ログ・`~/.gemini/config/`配下のagy設定はユーザーruntimeとしてGit管理しません（Herdr所有の`~/.gemini/config/hooks.json`と`hooks/`を除く）。installerは`~/.bashrc`と`~/.profile`へ`# Added by Antigravity CLI installer`付きのPATH追記を行うため、`personal` roleがその行を削除してchezmoi管理の`init.bash`へ一本化します。
 
 cagentはOpenCode Goのランチャーとして導入していましたが、使用しておらず、OpenCode 2ではトップレベルの`opencode --model`が使えないため撤去しました。`home/dot_config/cagent/`は削除済みです。chezmoiはsourceから消えたファイルの配置先を削除しないため、bootstrapが旧`~/.config/cagent/config.yaml`を削除します。`mise`で導入したcagent CLI本体と`~/.config/cagent`配下の残置物はbootstrapの管理対象外であり、不要ならユーザーが手動で削除します（`mise uninstall --all cagent`、必要なら`rm -rf ~/.config/cagent`）。
 
@@ -639,8 +538,8 @@ cagentはOpenCode Goのランチャーとして導入していましたが、使
 
 v1 installerは`opencode`バイナリをv1系へ戻しますが、設定はv1形式である必要があります。v2形式の`permissions`をv1が読むと`V2 permissions are not supported by OpenCode V1`で設定の読み込みに失敗します（`--version`と`--help`は設定を読まないため成功します）。
 
-1. `home/dot_config/opencode/opencode.json`をv1形式（`autoupdate`と`permission.external_directory`）へ戻し、`./bootstrap personal`で配置し直す。v2移行前のcommitから同ファイルを復元するのが確実です
-2. バイナリをv1系へ戻す
+1. `home/dot_config/opencode/opencode.json`をv1形式（`autoupdate`と`permission.external_directory`）へ戻し、`./bootstrap personal`で配置し直します。v2移行前のcommitから同ファイルを復元するのが確実です。
+2. バイナリをv1系へ戻します。
 
 ```bash
 curl -fsSL https://opencode.ai/install | bash -s -- --no-modify-path
@@ -675,7 +574,11 @@ type -a gh herdr agy claude codex opencode pi
 3. `mise upgrade herdr`
 4. `mise audit`で既知の脆弱性を表示（3まで成功したときだけ）
 
-agent-harnessは既定で`~/.local/share/agent-harness`にpinned releaseを置き、`~/.agents/skills`へper-skill linkを張ります。初回だけAnsibleがpinned SHAを配り、以後は`myupdate`が`origin/main`を追います。`~/.claude/skills`は`~/.agents/skills`へのsymlinkとしてbootstrapが用意します。実ディレクトリや別のsymlinkが既にある場合は置き換えず、自動でもlinkしません。ただし、既存の`link-dirs`に`~/.claude/skills`が記録されている場合はbootstrapもその記録を使うため、実ディレクトリにもlinkし、同名の実パスがあれば停止します。その場合は`dist.sh update --link-dir ~/.agents/skills`で記録を`.agents`だけに戻してから再実行してください。実ディレクトリへlinkしたい場合は、同名の実パスを解消したうえで`dist.sh update --link-dir ~/.agents/skills --link-dir ~/.claude/skills`のように必要なdirを明示してください。bootstrapのupdateは`link-dirs`の記録（初回は`~/.agents/skills`）を使います。`--link-dir`は追加ではなく置換なので、増やすときは全dirを渡してください。Codexの探索パスは未測定のため、`~/.codex/skills`へのlinkはまだ追加していません。`dist.sh status`でserving revisionと記録・linkの一致を確認できます。非既定のrootやrepoを使う場合は`AGENT_HARNESS_HOME`と`AGENT_HARNESS_REPO_URL`をユーザー環境にも設定してください（bootstrapはrole変数、myupdateは環境変数を使うため）。
+agent-harnessは既定で`~/.local/share/agent-harness`にpinned releaseを置き、`~/.agents/skills`へper-skill linkを張ります。初回だけAnsibleがpinned SHAを配り、以後は`myupdate`が`origin/main`を追います。
+
+`~/.claude/skills`は`~/.agents/skills`へのsymlinkとしてbootstrapが用意します。実ディレクトリや別のsymlinkが既にある場合は置き換えず、自動でもlinkしません。ただし、既存の`link-dirs`に`~/.claude/skills`が記録されている場合はbootstrapもその記録を使うため、実ディレクトリにもlinkし、同名の実パスがあれば停止します。その場合は`dist.sh update --link-dir ~/.agents/skills`で記録を`.agents`だけに戻してから再実行してください。実ディレクトリへlinkしたい場合は、同名の実パスを解消したうえで`dist.sh update --link-dir ~/.agents/skills --link-dir ~/.claude/skills`のように必要なdirを明示してください。bootstrapのupdateは`link-dirs`の記録（初回は`~/.agents/skills`）を使います。`--link-dir`は追加ではなく置換なので、増やすときは全dirを渡してください。
+
+Codexの探索パスは未測定のため、`~/.codex/skills`へのlinkはまだ追加していません。`dist.sh status`でserving revisionと記録・linkの一致を確認できます。非既定のrootやrepoを使う場合は`AGENT_HARNESS_HOME`と`AGENT_HARNESS_REPO_URL`をユーザー環境にも設定してください（bootstrapはrole変数、myupdateは環境変数を使うため）。
 
 Pi packageから移行する既存機では、`personal_agent_harness_migrate_pi=true`を一度だけ指定してbootstrapします。初回updateが`--replace-links`で旧linkを置き換え、旧`agent-harness` leaf linkを削除し、`pi list`に登録があれば`pi remove git:github.com/u7chan/agent-harness --no-approve`で解除します。移行中は新しいセッションを起動せず、完了後に各セッションを`/reload`してください。参照機は移行済みのため指定しません。
 
@@ -683,7 +586,9 @@ Pi packageから移行する既存機では、`personal_agent_harness_migrate_pi
 
 開始時に`==> Safe-chain coverage`の表を出力し、更新経路ごとのSafe-chain適用範囲を可視化します。列は`target`、`npm path`（npm経由か）、`age gate`です。`pi core`は`age gate`が`skipped`（`update-ai`のinstallが`--safe-chain-skip-minimum-package-age`を使う）、`pi packages`と`codex`は`SAFE_CHAIN_MINIMUM_PACKAGE_AGE_HOURS`（既定48h）、`claude`・`opencode`・`antigravity`・`herdr`はnpmを経由しないため`-`です。agent-harnessはgit配布でnpmを経由しないため、この表の対象外です。選択されていないAI CLIは表示せず、`WORKSTATION_UPDATE_AI_TOOLS`と`SAFE_CHAIN_MINIMUM_PACKAGE_AGE_HOURS`へ追従します。`SAFE_CHAIN_MINIMUM_PACKAGE_AGE_HOURS`が整数でない場合は開始前に終了コード2で失敗します。
 
-SafeChainのブロック（minimum package age / malware検知）は同じ入力で必ず再発するため、再試行せずに理由を表示して後続処理へ進みます。ageの場合はブロックされたパッケージ名と、時間を置くか`update-ai`と同じ`npm_config_before`で解決する旨を表示します。各ステップの出力は`tee`でコンソールへ流しつつ`~/.local/state/workstation-update/step-<label>.log`（labelの空白は`-`へ置換。例: `step-mise-upgrade-herdr.log`、`step-agent-harness.log`）へ複製し、失敗時はそのパスを案内します。この複製によりinstallerのstdoutがパイプになるため、TTY検出に依存するツールは表示が簡素になる場合があります。SafeChain以外の失敗は従来どおり5秒待って1回だけ再試行します。なお`pi update --extensions`を直接実行した場合はmyupdateの外なので、この分類は働きません。
+SafeChainのブロック（minimum package age / malware検知）は同じ入力で必ず再発するため、再試行せずに理由を表示して後続処理へ進みます。ageの場合はブロックされたパッケージ名と、時間を置くか`update-ai`と同じ`npm_config_before`で解決する旨を表示します。SafeChain以外の失敗は従来どおり5秒待って1回だけ再試行します。なお`pi update --extensions`を直接実行した場合は`myupdate`の外なので、この分類は働きません。
+
+各ステップの出力は`tee`でコンソールへ流しつつ`~/.local/state/workstation-update/step-<label>.log`（labelの空白は`-`へ置換。例: `step-mise-upgrade-herdr.log`、`step-agent-harness.log`）へ複製し、失敗時はそのパスを案内します。この複製によりinstallerのstdoutがパイプになるため、TTY検出に依存するツールは表示が簡素になる場合があります。
 
 ```bash
 myupdate
@@ -693,7 +598,11 @@ myupdate
 
 Codex CLIを含む既定対象への更新は`./bootstrap personal`でスクリプトと設定を再配置してから`myupdate`を実行します。subsetを指定している場合は`personal_ai_tools`（または`WORKSTATION_PERSONAL_AI_TOOLS`）へ`codex`を追加してください。Codexだけを一時的に更新する場合は`WORKSTATION_UPDATE_AI_TOOLS=codex myupdate`を使います。
 
-3つの更新がすべて成功した後の最後に`mise audit --json`を実行し、mise管理ツールの解決済みバージョンに既知の脆弱性がないかをOSV.devで照合します。出力は`mise audit: <n> known vulnerabilities in <n> tool versions (<n> with a fix, <n> high or critical); not checked: <n>`で、`not checked`はmiseが照合対象を持たないツール数（例: neovim）です。レポートは`~/.local/state/workstation-update/mise-audit.json`へ残し、前回と同じadvisoryは再表示せず、新しいものだけを`mise audit: <n> new since the last run`に続けて`no fix`または`fix <version>`付きで表示します。毎回の実行がそのまま定期監視になり、同じ指摘の読み飛ばしを避けられます。これは助言であり、`myupdate`の成否には影響しません。検知があっても終了コードは0のまま、miseが古くて`audit`を持たない場合、jqが無い場合、OSV.devへ到達できない場合も`mise audit skipped:`を1行出して更新結果は変えずに終わります。解決に失敗した場合（configとlockfileの不一致など）は`mise audit skipped: mise could not check every tool version (exit 1): <未解決のバージョン>`を出し、空のレポートを「脆弱性なし」として扱わず、前回のレポートも上書きしません。一部だけ未解決のまま検知がある場合は`mise audit: incomplete; not resolved: <未解決のバージョン>`を追加し、その回を次回の差分基準にしません。対象はmise管理ツールだけで、APT、AI CLIのinstaller、Dockerイメージは含みません。検知を理由に`mise upgrade --vulnerable`を実行しないでください。lockfileとPRレビューを通す方針と衝突します。`audit`はmise 2026.11.12以降が必要で、Ansibleが入れるpinは`ansible/vars/main.yml`が所有します。
+3つの更新がすべて成功した後の最後に`mise audit --json`を実行し、mise管理ツールの解決済みバージョンに既知の脆弱性がないかをOSV.devで照合します。出力は`mise audit: <n> known vulnerabilities in <n> tool versions (<n> with a fix, <n> high or critical); not checked: <n>`で、`not checked`はmiseが照合対象を持たないツール数（例: neovim）です。レポートは`~/.local/state/workstation-update/mise-audit.json`へ残し、前回と同じadvisoryは再表示せず、新しいものだけを`mise audit: <n> new since the last run`に続けて`no fix`または`fix <version>`付きで表示します。毎回の実行がそのまま定期監視になり、同じ指摘の読み飛ばしを避けられます。
+
+この照合は助言であり、`myupdate`の成否には影響しません。検知があっても終了コードは0のままで、miseが古くて`audit`を持たない場合、`jq`が無い場合、OSV.devへ到達できない場合も`mise audit skipped:`を1行出して更新結果は変えずに終わります。解決に失敗した場合（configとlockfileの不一致など）は`mise audit skipped: mise could not check every tool version (exit 1): <未解決のバージョン>`を出し、空のレポートを「脆弱性なし」として扱わず、前回のレポートも上書きしません。一部だけ未解決のまま検知がある場合は`mise audit: incomplete; not resolved: <未解決のバージョン>`を追加し、その回を次回の差分基準にしません。
+
+照合対象はmise管理ツールだけで、APT、AI CLIのinstaller、Dockerイメージは含みません。検知を理由に`mise upgrade --vulnerable`を実行しないでください。lockfileとPRレビューを通す方針と衝突します。`audit`はmise 2026.11.12以降が必要で、Ansibleが入れるpinは`ansible/vars/main.yml`が所有します。
 
 Piを選択した更新では、Pi本体の更新後に`pi-web-access`、`pi-codex-image-gen`、`@howaboua/pi-codex-conversion`、`@ogulcancelik/pi-session-recall`の導入・更新と登録確認まで行います。最後に`==> Pi versions`ブロックが出るため、ageゲートで見送った版と実際に入った版を更新ログだけで判別できます。bootstrapと`myupdate`を複数回実行しても、Pi Package managerが同じglobal sourceを重複登録しないようにします。conversionのmanaged configも同じ処理で冪等に更新します。
 
@@ -704,6 +613,13 @@ Piを選択した更新では、Pi本体の更新後に`pi-web-access`、`pi-cod
 共通aliasとして`g=git`、`h=herdr`、`open <path>`を管理します。`open`はWSL標準の`explorer.exe`と`wslpath`を使い、Windows側のエクスプローラーでLinuxのファイルまたはディレクトリを開きます。
 
 マシン固有のworkspace aliasなどは、`~/.config/workstation/shell/local.bash`へ記述してください。このファイルはGitおよびchezmoiの管理対象外で、bootstrapは既存内容を変更せずmode 600を維持します。
+
+```bash
+# ~/.config/workstation/shell/local.bash
+alias work='cd "$HOME/src/example"'
+```
+
+secret、認証情報、履歴、session stateは`local.bash`にも保存しないでください。
 
 ## 個人CLI
 
@@ -729,7 +645,7 @@ gac --apply
 gac --apply --force
 ```
 
-対象はGitに登録されている`../<repo-name>-worktrees/`配下のworktreeと、それぞれに紐づくローカルブランチだけです。名前だけで推定したブランチ、別パスのworktree、remote branchは対象にしません。`--apply`は削除前に全対象を検査し、dirty worktreeまたは既定remote branchへ未マージのブランチが一つでもあれば、何も削除せず停止します。`--force`はこの検査を上書きしますが、検出範囲は広げません。
+対象はGitに登録されている`../<repo-name>-worktrees/`配下のworktreeと、それぞれに紐づくローカルブランチだけです。名前だけで推定したブランチ、別パスのworktree、remote branchは対象にしません。`--apply`は削除前に全対象を検査し、dirty worktreeまたは既定remote branchへ未マージのブランチが1つでもあれば、何も削除せず停止します。`--force`はこの検査を上書きしますが、検出範囲は広げません。
 
 ### HTTP server
 
@@ -778,7 +694,7 @@ chmod 600 ~/.config/envs/<provider>/.env
 
 bootstrapは公式のバージョン付きインストールスクリプトをダウンロードし、チェックサムを検証してから実行します。再実行時は、既存のSafe-chainバージョンを確認し、pinと一致する場合はスキップします。旧Bun globalインストール（`~/.bun/bin/safe-chain`）からの移行は全環境で完了済みのため、bootstrapによる削除タスクは撤去しています。残骸が見つかった場合は手動で削除してください。
 
-shell integration（`~/.safe-chain/scripts/init-posix.sh`）は、chezmoi管理の`init.bash`から読み込みます。Safe-chainのインストーラーが`~/.bashrc`へ直接追加するsource行は、bootstrapが削除するため、 unmanagedな`~/.bashrc`への依存を残しません。
+shell integration（`~/.safe-chain/scripts/init-posix.sh`）は、chezmoi管理の`init.bash`から読み込みます。Safe-chainのインストーラーが`~/.bashrc`へ直接追加するsource行はbootstrapが削除するため、unmanagedな`~/.bashrc`への依存を残しません。
 
 `~/.safe-chain/`以下のバイナリ、生成されたCA証明書、malware list、取得データはすべて機器固有の生成物です。リポジトリおよびchezmoiの管理対象外とし、手動でコピーしません。
 
@@ -793,7 +709,11 @@ Pi本体のinstallは`--safe-chain-skip-minimum-package-age`でageゲートだ�
 
 Pi PackageはPi本体とは別の第三者提供packageであり、`pi`の`npmCommand`（miseとSafe-chainを通る）と`npm_config_before`によるageゲートを維持します。`update-ai`は`pi install` / `pi update`の直前に`npm_config_before`へ「現在時刻 - minimum package age - 1時間」を設定し、解決対象をageゲートを通過済みのバージョンだけに限定します。`SAFE_CHAIN_MINIMUM_PACKAGE_AGE_HOURS`を設定している環境ではその値を基準にし、動的値は`pi`経由のPackage manager内部npmにも伝播します。トレードオフとして、Pi Packageは公開からage（既定48時間）経過後の最新版が入るため、更新反映が最大age分遅れます。
 
-`update-ai --pi`はインストール後に`==> Pi versions`ブロックを出力し、Pi本体と4つのPi Packageについて、実際に入った版とageゲートが見送った版を区別します。Pi本体はageゲートを外しているため、最新版が入っていれば`(age gate skipped)`、registry照会に失敗した場合は`(registry lookup failed; update status unknown)`と表示します。Pi Packageの見送りは`<installed> -> <latest> deferred until <時刻> (published <時刻>)`（UTC。`deferred until`はageと1時間のマージンを通過する時刻）、ゲート通過済みの最新版が入っていれば`(newest allowed version)`です。見送りかどうかは、その実行でinstallに使ったcutoff（`npm_config_before`の値）に対して判定するため、更新中にゲート期限を跨いでも正常な据え置きを未適用と誤判定しません。`published`はregistryの値をそのまま表示し、`deferred until`は秒未満を切り上げた「実際に入る秒」を示します。ゲート通過済みなのに古い版が入っている場合は更新が効いていないため、`update-ai:`警告をstderrへ出します。registry照会は`--safe-chain-skip-minimum-package-age`付きの読み取り専用metadata queryです。ageゲートはmetadataから若い版を抑制し、その通知をstdoutへ追記してJSON parseを壊すため、ゲートを外して真の最新版を読みます（downloadがないためmalware検査の対象は変わりません）。失敗しても更新自体は成功として扱い`(registry lookup failed; age gate status unknown)`と表示します。
+`update-ai --pi`はインストール後に`==> Pi versions`ブロックを出力し、Pi本体と4つのPi Packageについて、実際に入った版とageゲートが見送った版を区別します。Pi本体はageゲートを外しているため、最新版が入っていれば`(age gate skipped)`、registry照会に失敗した場合は`(registry lookup failed; update status unknown)`と表示します。
+
+Pi Packageの見送りは`<installed> -> <latest> deferred until <時刻> (published <時刻>)`（UTC。`deferred until`はageと1時間のマージンを通過する時刻）、ゲート通過済みの最新版が入っていれば`(newest allowed version)`と表示します。見送りかどうかは、その実行でinstallに使ったcutoff（`npm_config_before`の値）に対して判定するため、更新中にゲート期限を跨いでも正常な据え置きを未適用と誤判定しません。`published`はregistryの値をそのまま表示し、`deferred until`は秒未満を切り上げた「実際に入る秒」を示します。ゲート通過済みなのに古い版が入っている場合は更新が効いていないため、`update-ai:`警告をstderrへ出します。
+
+registry照会は`--safe-chain-skip-minimum-package-age`付きの読み取り専用metadata queryです。ageゲートはmetadataから若い版を抑制し、その通知をstdoutへ追記してJSON parseを壊すため、ゲートを外して真の最新版を読みます（downloadがないためmalware検査の対象は変わりません）。照会に失敗しても更新自体は成功として扱い、`(registry lookup failed; age gate status unknown)`と表示します。
 
 Pi Packagesの導入、重複登録防止、未管理設定の保持は外部モデルを使わずに確認できます。
 
@@ -803,13 +723,13 @@ pi list
 ./tests/pi-packages-smoke.sh
 ```
 
-Piのキーバインド・models.json・web-search.json・AGENTS.mdの配置はjqとchezmoiを使って確認できます。`WORKSTATION_PI_SELECTED`の有無による`.chezmoiignore`の切替と、選択時の配置内容、非選択時に既存ファイルを触らないことを検証します。
+Piのキーバインド・models.json・web-search.json・AGENTS.mdの配置は`jq`とchezmoiを使って確認できます。`WORKSTATION_PI_SELECTED`の有無による`.chezmoiignore`の切替と、選択時の配置内容、非選択時に既存ファイルを触らないことを検証します。
 
 ```bash
 ./tests/pi-keybindings-smoke.sh
 ```
 
-pi-web-access 0.29.0以降が読む`~/.pi/agent/web-search.json`は`home/dot_pi/agent/create_web-search.json`の`create`属性で配布します。選択時にファイルが無ければ非機密デフォルト（`workflow: "auto-summary"`）だけが展開されること、既存ファイル（API key等を手動追加済み）が上書きされないこと、未選択時に`.chezmoiignore`が対象外にして既存ファイルを触らないことを検証します。bootstrapは旧`~/.pi/web-search.json`が残っていて`~/.pi/agent/web-search.json`が無い場合だけ、`create`属性がデフォルトだけの新ファイルを作る前に新パスへ移動します（新旧両方がある場合は移行されないため、旧ファイルにだけ追加したAPI key等は0.29.0以降は読まれません）。
+pi-web-access 0.29.0以降が読む`~/.pi/agent/web-search.json`は`home/dot_pi/agent/create_web-search.json`の`create`属性で配布します。選択時にファイルが無ければ非機密デフォルト（`workflow: "auto-summary"`）だけが展開されること、既存ファイル（API keyなどを手動追加済み）が上書きされないこと、未選択時に`.chezmoiignore`が対象外にして既存ファイルを触らないことを検証します。bootstrapは旧`~/.pi/web-search.json`が残っていて`~/.pi/agent/web-search.json`が無い場合だけ、`create`属性がデフォルトだけの新ファイルを作る前に新パスへ移動します（新旧両方がある場合は移行されないため、旧ファイルにだけ追加したAPI keyなどは0.29.0以降は読まれません）。
 
 ```bash
 ./tests/pi-web-search-smoke.sh
@@ -836,13 +756,6 @@ CIのstatic jobは`ubuntu-slim`上でbootstrapやmise installを行わず、`tes
 ```bash
 chezmoi apply ~/.config/starship.toml
 ```
-
-```bash
-# ~/.config/workstation/shell/local.bash
-alias work='cd "$HOME/src/example"'
-```
-
-secret、認証情報、履歴、session stateは`local.bash`にも保存しないでください。
 
 ## Git・GitHub設定
 
@@ -890,4 +803,4 @@ gh auth setup-git
 gh auth status
 ```
 
-chezmoiのGit設定は、`gh auth setup-git`が`~/.gitconfig`へ追加したcredential helperを保持します。token、credential、SSH鍵、ssh-agent、keychain、署名鍵はこのリポジトリへ保存しません。
+chezmoiのGit設定は、`gh auth setup-git`が`~/.gitconfig`へ追加したcredential helperを保持します。

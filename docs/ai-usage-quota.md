@@ -1,6 +1,6 @@
 # AI CLIの使用量（quota）取得
 
-Codex（ChatGPT Plus）と OpenCode Go の使用量がどこから来て、どう正規化されているかのナレッジです。取得コードの正本は [pi-console の `src/pi_console/usage.py`](https://github.com/u7chan/pi-console/blob/main/src/pi_console/usage.py) にあり、workstation-config はコードも設定も持ちません。このdocは、同じ調査を繰り返さないための手順と実測結果を残します。
+Codex（ChatGPT Plus）と OpenCode Go の使用量がどこから来て、どう正規化されているかのナレッジです。取得コードの正本は [pi-console の `src/pi_console/usage.py`](https://github.com/u7chan/pi-console/blob/main/src/pi_console/usage.py) にあり、workstation-config はコードも設定も持ちません。このドキュメントは、同じ調査を繰り返さないための手順と実測結果を残したものです。
 
 ## 結論
 
@@ -9,10 +9,10 @@ Codex（ChatGPT Plus）と OpenCode Go の使用量がどこから来て、ど�
 | Codex (`openai-codex`) | `GET https://chatgpt.com/backend-api/wham/usage` | `pi auth print-bearer-token --provider openai-codex` | `Authorization: Bearer <JWT>` |
 | OpenCode Go (`opencode-go`) | `GET https://opencode.ai/inference/go/v1/usage` | `pi auth print-api-key --provider opencode-go` | `Authorization: <API key>` |
 
-- Pi 経由なら追加のAPIキー発行やダッシュボード操作は不要です。Pi が保存済みの資格情報をそのまま使います。
+- Pi 経由なら追加の API key 発行やダッシュボード操作は不要です。Pi が保存済みの資格情報をそのまま使います。
 - API 側は Pi かどうかを見ていないため、有効な API key / OAuth access token を直接渡しても取れます（後述）。
 - 返る値は**使用率**（0〜100、使った割合）です。残量ではありません。
-- どちらも非公開・非保証の内部APIです。予告なく変わる前提で扱います。
+- どちらも非公開・非保証の内部 API です。予告なく変わる前提で扱います。
 - 認証が生きているかだけなら `pi auth check --provider openai-codex` / `pi auth check --provider opencode-go` が `ready` を返します（credential は表示されません）。
 
 ## credential の出どころ（Pi は必須ではない）
@@ -70,7 +70,7 @@ curl -fsS https://opencode.ai/inference/go/v1/usage \
 | jq '.usage'
 ```
 
-- `print-*` は1行だけ返します。Codex は `eyJ...` の JWT、OpenCode Go は `oc_...` のAPIキーです。
+- `print-*` は1行だけ返します。Codex は `eyJ...` の JWT、OpenCode Go は `oc_...` の API key です。
 - 生の応答をそのまま保存しないでください。Codex は `email` / `user_id` / `account_id` を含みます。
 - HTTP status だけ見るなら `curl -s -o /dev/null -w '%{http_code}\n' ...` を使います。
 
@@ -155,29 +155,29 @@ pi-console は両 provider を同じ3行へ揃えます。
 - `GET /api/usage` が認証付きで返します。契約は `{ok, stale, fetched_at, providers: [{id, name, status, plan, warning?, windows: [...]}]}` です。
 - credential は `pi auth print-*` からその場で取り、**メモリだけ**に置きます。ファイルにもログにも応答にも残しません。
 - キャッシュは5分（`CACHE_SECONDS = 300`）。画面のポーリング間隔に合わせています。
-- HTTP と credential 取得はそれぞれ8秒で打ち切り、応答本文は256 KiBまでです。
-- provider ごとに独立して失敗します。片方が落ちても他方は返し、両方落ちたら前回の結果 + `stale: true`、前回が無ければ `ok: false` + `detail` です。
+- HTTP と credential 取得はそれぞれ8秒で打ち切り、応答本文は 256 KiB までです。
+- エラーは provider ごとに独立して扱います。片方が落ちても他方は返し、両方落ちたら前回の結果 + `stale: true`、前回が無ければ `ok: false` + `detail` です。
 - 失敗理由は `HTTP 401` / `API connection failed` / `credential command failed (exit code 7)` のような固定分類と数値コードだけです。HTTP の reason・本文・例外文字列は外へ出しません。
 
 ## ハマりどころ
 
 1. **`/backend-api/codex/usage` を使わない。** 過去に403でした。`wham/usage` が実績のあるパスです。
-2. **401 は credential が無効・期限切れ。** Pi 経由なら `pi auth check --provider openai-codex` が `ready` か確認し、駄目なら Pi で `/login` し直します。直接渡しているなら、Codex は access token の期限切れ、OpenCode Go は key の失効を疑います。
+2. **401 は credential が無効・期限切れ。** Pi 経由なら `pi auth check --provider openai-codex` が `ready` か確認し、`ready` でなければ Pi で `/login` し直します。直接渡しているなら、Codex は access token の期限切れ、OpenCode Go は key の失効を疑います。
 3. **`secondary_window: null` を0%にしない。** データが無い窓は描かず、サーバは `unavailable` として返します。Codex の Plus では weekly しか返らないことがあります。
 4. **`percent` は使用率。** 残量表示に反転しないでください。
 5. **OpenCode Go のパスは `/inference/go/v1/usage`。** host は `opencode.ai` です。
 6. **`credits.balance` は文字列。** 数値として読むなら変換が要ります。
-7. **生の応答には個人情報が入る。** Codex の `email` / `user_id` / `account_id` をログ・キャッシュ・Issueへコピーしないでください。
+7. **生の応答には個人情報が入る。** Codex の `email` / `user_id` / `account_id` をログ・キャッシュ・Issue へコピーしないでください。
 8. **5分キャッシュ。** 消費直後は表示が遅れます。
-9. **`pi` が PATH に無いと credential を取れません。** pi-console は `--pi-bin` で差し替えられます。無ければ両 provider が `unavailable` になり、サーバは落ちません。
-10. **Codex のトークンは usage API 専用のキーではありません。** ChatGPT アカウントの OAuth bearer なので、パスワードに近い扱いが必要です。refresh token はさらに強力なので、ファイル共有やログ出力をしないでください。
+9. **`pi` が PATH に無いと credential を取れない。** pi-console は `--pi-bin` で差し替えられます。無ければ両 provider が `unavailable` になり、サーバは落ちません。
+10. **Codex のトークンは usage API 専用のキーではない。** ChatGPT アカウントの OAuth bearer なので、パスワードに近い扱いが必要です。refresh token はさらに強力なので、ファイル共有やログ出力をしないでください。
 
 ## 実装の変遷
 
-- 2026-10-16: 常看板（herdr-status-board）の Codex 週次表示のため、Pi の OAuth トークンで `wham/usage` を直接叩いて見つけました。`internal/codexusage` として実装し、識別子を捨てるホワイトリストcache・5分間隔・失敗後1分という形にしました。
+- 2026-10-16: 常看板（herdr-status-board）の Codex 週次表示のため、Pi の OAuth トークンで `wham/usage` を直接叩いて見つけました。`internal/codexusage` として実装し、識別子を捨てるホワイトリスト cache・5分間隔・失敗後1分という形にしました。
 - 続いて `internal/opencodeusage` を追加し、OpenCode Go の3窓を同じ看板に並べました。
-- 2026-10-18: 常看板を廃止し、pi-console の `/api/usage` へ移植しました。workstation-config からプラグインのlink管理も外れています。
-- 旧プラグインのcache（`<state>/codex-usage.json` / `opencode-usage.json`）は数値と時刻だけですが、不要なら削除して構いません。
+- 2026-10-18: 常看板を廃止し、pi-console の `/api/usage` へ移植しました。workstation-config からプラグインの link 管理も外れています。
+- 旧プラグインの cache（`<state>/codex-usage.json` / `opencode-usage.json`）は数値と時刻だけですが、不要なら削除して構いません。
 
 ## 参照
 
@@ -186,4 +186,4 @@ pi-console は両 provider を同じ3行へ揃えます。
 - [pi-console `docs/security.md`](https://github.com/u7chan/pi-console/blob/main/docs/security.md) — credential の扱い
 - [OpenCode Go](https://opencode.ai/docs/go/) — API key の発行と Console での使用量確認
 - [herdr-status-board](https://github.com/u7chan/herdr-status-board) — 初実装（廃止済み）
-- [AIモデルのcontext budgetポリシー](ai-model-context-budget.md) — 利用枠を踏まえたcontext budget
+- [AIモデルのcontext budgetポリシー](ai-model-context-budget.md) — 利用枠を踏まえた context budget

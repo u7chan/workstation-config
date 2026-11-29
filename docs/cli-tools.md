@@ -10,7 +10,7 @@
 | [Lazydocker](https://github.com/jesseduffield/lazydocker) | Docker resourceを操作・確認するターミナルUI | `lazydocker` | `jesseduffield/lazydocker` |
 | [Herdr](https://github.com/ogulcancelik/herdr) | terminal上でAgentを多重化するCLI | `herdr` | `ogulcancelik/herdr` |
 | [Yazi](https://github.com/sxyazi/yazi) | 非同期I/Oベースのファイルマネージャ | `yazi` | `sxyazi/yazi` |
-| [Starship](https://github.com/starship/starship) | shell prompt | Bash起動時に自動で有効化 | `starship/starship` |
+| [Starship](https://github.com/starship/starship) | シェルプロンプト | Bash起動時に自動で有効化 | `starship/starship` |
 | [Playwright CLI](https://github.com/microsoft/playwright-cli) | coding agent向けのブラウザ自動化CLI | `playwright-cli --help` | `npm:@playwright/cli` |
 | [fzf](https://github.com/junegunn/fzf) | インタラクティブな曖昧検索 | `fzf` | `junegunn/fzf` |
 | [zoxide](https://github.com/ajeetdsouza/zoxide) | 頻繁に使うディレクトリへの高速ジャンプ（fzf連携） | `z <query>`, `zi` | `ajeetdsouza/zoxide` |
@@ -18,19 +18,19 @@
 
 ## Playwright CLI
 
-Playwright CLI のブラウザは CLI が要求する revision と同梱 Chromium を provision 時に揃えます。導入後や CLI 更新後は、次の実ブラウザ smoke で動作を確認してください。
+Playwright CLI用のChromiumは、provision時にCLIが要求するrevisionに合わせて導入します。導入後やCLI更新後は、次の実ブラウザsmokeで動作を確認してください。
 
 ```bash
 ./tests/playwright-cli-smoke.sh
 ```
 
-手動で `mise upgrade` を実行した場合は、次回の smoke でブラウザ revision のズレや不足を検知します。失敗した場合の復旧は次の1コマンドです。
+手動で`mise upgrade`を実行した場合は、次回のsmokeでブラウザrevisionのずれや不足を検知します。失敗した場合の復旧は次の1コマンドです。
 
 ```bash
 playwright-cli install-browser chromium
 ```
 
-復旧後は smoke を再実行して `about:blank` の headless open→close が成功することを確認してください。
+復旧後はsmokeを再実行し、`about:blank`のheadless open→closeが成功することを確認してください。
 
 ## Git操作
 
@@ -44,7 +44,7 @@ lazygit
 
 Docker CEを導入した`personal`プロファイルでは、Docker daemonが利用可能な状態で`lazydocker`を起動します。
 
-初回の`personal`適用でユーザーが`docker` groupへ追加された場合は、現在のWSL sessionには反映されません。すべての当該WSL sessionを終了して再接続してから`lazydocker`を起動してください。
+初回の`personal`適用でユーザーが`docker` groupへ追加された場合は、現在のWSL sessionには反映されません。該当するWSL sessionをすべて終了して再接続してから、`lazydocker`を起動してください。
 
 ```bash
 lazydocker
@@ -65,7 +65,7 @@ Bash初期化時に`zoxide init bash`を実行しており、`z` / `zi` コマ�
 
 ### Yaziの`Z`キーとの連携
 
-Yazi内で`Z`を押すとzoxideの履歴一覧からディレクトリを選んでジャンプできます。ただし**zoxideの履歴が空だと「No directory history found」エラーになります**。初回はシェルでいくつか`cd`して履歴を貯めるか、手動で登録してください：
+Yazi内で`Z`を押すとzoxideの履歴一覧からディレクトリを選んでジャンプできます。ただし**zoxideの履歴が空だと「No directory history found」エラーになります**。初回はシェルでいくつか`cd`して履歴をためるか、手動で登録してください。
 
 ```bash
 zoxide add ~/workspace
@@ -77,5 +77,5 @@ zoxide add ~/.config
 ## 設定の管理
 
 - YaziとStarshipの設定はchezmoiで管理します。詳細は[Workstation構成ガイド](workstation.md#yazi)を参照してください。
-- Lazygit、Lazydocker、Herdrのユーザー設定は、必要になった時点で各ツールの公式ドキュメントを確認してください。現在はHerdrの非機密設定だけをchezmoiで管理しています。
+- LazygitとLazydockerのユーザー設定は、必要になった時点で各ツールの公式ドキュメントを確認してください。Herdrについては、現在非機密設定だけをchezmoiで管理しています。
 - 認証情報、履歴、cache、runtime stateはリポジトリで管理しません。
