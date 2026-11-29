@@ -7,7 +7,7 @@
 | やりたいこと | コマンド | 覚え方 |
 |---|---|---|
 | マージ済みPRの作業ブランチを片付ける | `gpc` | Git PR Cleanup |
-| ベースブランチを`origin`から最新化する | `gpc` | `main`等ではpullのみ |
+| ベースブランチを`origin`から最新化する | `gpc` | `main`などではpullのみ |
 | Agent用worktreeを確認する（dry-run） | `gac` | Git Agent Cleanup |
 | Agent用worktreeを実際に片付ける | `gac --apply` | まず引数なしで対象を確認 |
 | カレントディレクトリを自分だけに公開する | `http 8000` | localhost限定 |
@@ -34,15 +34,15 @@ gpc
 - 未追跡ファイルを含めてworktreeがcleanである
 - detached HEADではない
 - base branch以外では、現在のブランチに対応するPRがマージ済みである
-- base branch以外では、ローカルbranchの先端がPRのheadと一致している
+- base branch以外では、ローカルブランチの先端がPRのheadと一致している
 - base branch以外では、PRのbaseが`main`、`master`、`develop`のいずれかである
 - base branch以外では、`gh`がインストール済みで、GitHubへ認証済みである
 
-base branchでは`gh`を呼ばず、`git pull --ff-only origin <branch>`だけを実行して更新後の短縮SHAを表示します。作業ブランチではbase branchへswitchし、`origin`からfast-forwardした後、元のローカルbranchだけを削除します。remote branch、linked worktree、stashには触れません。
+base branchでは`gh`を呼ばず、`git pull --ff-only origin <branch>`だけを実行して更新後の短縮SHAを表示します。作業ブランチではbase branchへswitchし、`origin`からfast-forwardした後、元のローカルブランチだけを削除します。remote branch、linked worktree、stashには触れません。
 
 ### `gac`
 
-primary worktreeと同じ階層にある`<repository-name>-worktrees/`配下から、Gitに登録済みのAgent worktreeと対応するローカルbranchをまとめて片付けます。
+primary worktreeと同じ階層にある`<repository-name>-worktrees/`配下から、Gitに登録済みのAgent worktreeと対応するローカルブランチをまとめて片付けます。
 
 ```bash
 # 対象と危険要因を表示するだけ
@@ -57,7 +57,7 @@ gac --apply --force
 
 最初は必ず引数なしのdry-runで対象を確認してください。
 
-通常の`--apply`は、対象内にdirty worktreeまたは既定remote branchへ未マージのbranchが一つでもあれば、何も削除せず停止します。`--force`はこの安全性チェックだけを上書きし、探索範囲を広げません。base branch、別ディレクトリのworktree、remote branchは削除対象外です。
+通常の`--apply`は、対象内にdirty worktreeまたは既定remote branchへ未マージのブランチが1つでもあれば、何も削除せず停止します。`--force`はこの安全性チェックだけを上書きし、探索範囲を広げません。base branch、別ディレクトリのworktree、remote branchは削除対象外です。
 
 ## HTTP server
 
@@ -112,7 +112,11 @@ chmod 600 ~/.config/envs/<provider>/.env
 
 ### `myupdate`
 
-`personal_ai_tools`で選択したAI CLIを`update-ai`で更新し、続いてagent-harnessのスキル配布を`dist.sh update`で更新し、最後にmise管理のHerdrを`mise upgrade herdr`で更新します。3つがすべて成功したときだけ、締めに`mise audit --json`でmise管理ツールの既知の脆弱性を表示します（`mise audit`の検知は`myupdate`の成否に影響しません）。agent-harnessのスキルはPiの選択とは独立して配布され、`dist.sh status`でserving revision・記録・linkの一致を確認します。`WORKSTATION_UPDATE_AI_TOOLS`が空でもスキル更新は実行されます。引数・オプションは受け付けず、`WORKSTATION_UPDATE_AI_TOOLS`環境変数でのみ挙動を変更します。開始時に`==> Safe-chain coverage`表を出し、更新経路ごとのSafe-chain適用範囲（`pi core`はageゲートを`skipped`）を表示します。各処理は失敗時に5秒待って1回だけ再試行し、失敗しても後続処理を続けます。多重起動はロックで抑止し、競合時は終了コード3で終了します。
+`personal_ai_tools`で選択したAI CLIを`update-ai`で更新し、続いてagent-harnessのスキル配布を`dist.sh update`で更新し、最後にmise管理のHerdrを`mise upgrade herdr`で更新します。これら3つがすべて成功したときだけ、締めに`mise audit --json`でmise管理ツールの既知の脆弱性を表示します（`mise audit`の検知は`myupdate`の成否に影響しません）。
+
+agent-harnessのスキルはPiの選択とは独立して配布され、`dist.sh status`でserving revision・記録・linkの一致を確認します。`WORKSTATION_UPDATE_AI_TOOLS`が空でもスキル更新は実行されます。引数・オプションは受け付けず、`WORKSTATION_UPDATE_AI_TOOLS`環境変数でのみ挙動を変更します。
+
+開始時に`==> Safe-chain coverage`表を出力し、更新経路ごとのSafe-chain適用範囲（`pi core`はageゲートを`skipped`）を表示します。各処理は失敗時に5秒待って1回だけ再試行し、失敗しても後続処理を続けます。多重起動はロックで抑止し、競合時は終了コード3で終了します。
 
 ```bash
 myupdate
