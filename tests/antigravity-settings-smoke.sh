@@ -22,7 +22,8 @@ trust_line="$(line_number 'Trusting mise configuration' "$BOOTSTRAP")"
   printf 'Antigravity settings merge must be gated after chezmoi and before mise trust.\n' >&2
   exit 1
 }
-grep -Fq 'ANTIGRAVITY_SELECTED=false' "$BOOTSTRAP"
+# The initial value plus the two resets under WORKSTATION_PERSONAL_AI_TOOLS (empty list, subset).
+[[ $(grep -Fc 'ANTIGRAVITY_SELECTED=false' "$BOOTSTRAP") -eq 3 ]]
 grep -Fq '[[ $PROFILE == "personal" ]] && ANTIGRAVITY_SELECTED=true' "$BOOTSTRAP"
 grep -Fq 'if [[ $ai_tool == "antigravity" ]]; then' "$BOOTSTRAP"
 
@@ -79,7 +80,9 @@ for denied in \
   /tmp/x/.agents/skills/gh/scripts/gh.sh \
   /home/alice/nested/.agents/skills/gh/scripts/gh.sh \
   /home/alice/.agents/skills/gh/scripts/sub/gh.sh \
-  /home/alice/.agents/skills/gh/scripts/gh.py; do
+  /home/alice/.agents/skills/gh/scripts/gh.py \
+  /home/alice/Xagents/skills/gh/scripts/gh.sh \
+  /home/alice/.agents/skills/gh/scripts/ghXsh; do
   assert_no_match "$direct_re" "$denied"
   assert_no_match "$bash_re" "bash $denied"
 done
@@ -162,6 +165,33 @@ for bad_allow in '"command(git)"' '[1]' '[["command(git)"]]' '{}'; do
   no_temporary_files
   rm -rf "$test_dir/bad-allow"
 done
+
+for multi_document in '{"a":1}\n{"b":2}\n' '[]\n{"a":1}\n'; do
+  make_fixture multi-document-existing
+  mkdir -p "$(dirname -- "$fixture_settings")"
+  printf '%b' "$multi_document" >"$fixture_settings"
+  cp "$fixture_settings" "$fixture_home/settings.before"
+  if run_merge >/dev/null 2>&1; then
+    printf 'Existing settings holding several JSON documents were accepted.\n' >&2
+    exit 1
+  fi
+  cmp "$fixture_home/settings.before" "$fixture_settings"
+  no_temporary_files
+  rm -rf "$test_dir/multi-document-existing"
+done
+
+make_fixture multi-document-fragment
+mkdir -p "$(dirname -- "$fixture_settings")"
+printf '%s\n' '{"keep":true}' >"$fixture_settings"
+cp "$fixture_settings" "$fixture_home/settings.before"
+printf '{"permissions":{"allow":["command(git)"]}}\n{"permissions":{"allow":["command(rm)"]}}\n' \
+  >"$fixture_root/antigravity/settings.json"
+if run_merge >/dev/null 2>&1; then
+  printf 'A settings fragment holding several JSON documents was accepted.\n' >&2
+  exit 1
+fi
+cmp "$fixture_home/settings.before" "$fixture_settings"
+no_temporary_files
 
 make_fixture invalid-fragment
 mkdir -p "$(dirname -- "$fixture_settings")"

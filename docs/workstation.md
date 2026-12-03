@@ -33,7 +33,7 @@ secret、認証state、履歴、ログ、cache、マシン固有設定はリポ�
 
 その後、bootstrapはchezmoiを適用し、AI CLI設定ディレクトリのmode 0700を再適用します。Piが選択されている場合だけchezmoiがPi設定を配置します。WSL2/Windows Terminal向けキーバインド（画像貼り付け`Alt+V`、メッセージキュー復元`Alt+Up`）は`~/.pi/agent/keybindings.json`へ、openai-codexのモデル別context budget（コンパクション費用対策）の`modelOverrides`は`~/.pi/agent/models.json`へ展開します。pi-web-accessのcuratorブラウザを開かない`workflow: "auto-summary"`デフォルトは`~/.pi/agent/web-search.json`へ`create`属性で配布します（既存ファイルは上書きせず、API keyなどの手動追加は維持）。Piが未選択の場合はbootstrapがこれらを削除します。
 
-Claudeが選択されている場合だけ、リポジトリ直下のfragment（`theme`、`statusLine`、`permissions.defaultMode`、`syncClaudeAiSkills`、`syncClaudeAiPlugins`）を`~/.claude/settings.json`へpath単位でmergeしてから`mise install`を再実行します。Antigravity CLIが選択されている場合も同様に、`antigravity/settings.json`の`permissions.allow`だけを`~/.gemini/antigravity-cli/settings.json`へpath単位でmergeします。
+Claudeが選択されている場合だけ、リポジトリ直下のfragment（`theme`、`statusLine`、`permissions.defaultMode`、`syncClaudeAiSkills`、`syncClaudeAiPlugins`）を`~/.claude/settings.json`へpath単位でmergeします。Antigravity CLIが選択されている場合も同様に、`antigravity/settings.json`の`permissions.allow`だけを`~/.gemini/antigravity-cli/settings.json`へpath単位でmergeします。そのあと`mise install`を再実行します。
 
 `personal`では任意roleとしてDocker CEも既定で導入します。Dockerを導入しない`personal`構成はAnsibleを直接実行し、`personal_docker_ce_enabled=false`を指定してください。`base`ではDocker repository、package、service、groupのいずれも変更しません。
 
@@ -588,7 +588,7 @@ Antigravity CLI（`agy`）も`personal_ai_tools`の既定対象で、`WORKSTATIO
 
 `~/.gemini/antigravity-cli/settings.json`は、`permissions.allow`だけをリポジトリが持ちます。Antigravity CLIが選択されている場合、bootstrapが`scripts/merge-antigravity-settings`で`antigravity/settings.json`の`permissions.allow`をこのファイルへpath単位でmergeします。配列は足し合わせず丸ごと置き換えるので、リポジトリの定義が正本です。承認ダイアログの「always allow」でagyが保存したルールや手で書き足したルールは、次のbootstrapで消えます。残すものは`antigravity/settings.json`へPRで足してください。`model`・`trustedWorkspaces`・`permissions.deny`などほかのキーは保持します。
 
-許可するのは、agent-harnessのスキル配布先（`~/.agents/skills`と、そのsymlinkの`~/.claude/skills`）にある`gh`・`playwright`・`herdr`・`review`の`scripts/*.sh`だけです。直接の呼び出しと`bash <パス>`の2形を通し、パスはregexでユーザー名を含めません。`bash`などの広い接頭辞は許可しません。`pw.sh`のブラウザ操作（`run-code`を含む）とHerdrの別エージェント起動スクリプトも、承認なしで通る範囲に含みます。agent-harnessの`_docs/skill-distribution.md`はPlaywrightとHerdrの承認を残す方針ですが、この環境では作業が止まらないことを優先しています。コマンド名の位置でパスを引用符で囲んだ呼び出し（`"<パス>" 引数`）は、agyがどのルールにも当てず承認が出るため、引用符なしで呼びます。
+許可するのは、agent-harnessのスキル配布先（`~/.agents/skills`と、そのsymlinkの`~/.claude/skills`）にある`gh`・`playwright`・`herdr`・`review`の`scripts/*.sh`だけです。直接の呼び出しと`bash <パス>`の2形を通し、パスはregexでユーザー名を含めません。`bash`などの広い接頭辞は許可しません。`pw.sh`のブラウザ操作（`run-code`を含む）と、`herdr/scripts/`直下のすべてのスクリプトも、承認なしで通る範囲に含みます。これには別エージェントの起動スクリプトのほか、herdrスキルが「人間が実行する」と定める`claude-trust.sh`（Claudeの信頼設定の書き込み）と`scope-grant.sh`（委譲の越境の認可）も含まれます。agent-harnessの`_docs/skill-distribution.md`はPlaywrightとHerdrの承認を残す方針ですが、この環境では作業が止まらないことを優先しています。コマンド名の位置でパスを引用符で囲んだ呼び出し（`"<パス>" 引数`）は、agyがどのルールにも当てず承認が出るため、引用符なしで呼びます。
 
 ワークスペース外のスキルファイルの読み取り（`read_file`）は、agyの実行モードがauto（既定）なら承認が出ないため、ルールを持ちません。`accept-edits`などauto以外のモードで使うと、スキルの`SKILL.md`を読むたびに承認が出ます。その場合は`read_file(<releasesの絶対パス>)`が必要です。ユーザー固有のパスになるので、fragmentには入れていません。
 
