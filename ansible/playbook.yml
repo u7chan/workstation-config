@@ -27,3 +27,7 @@
       when:
         - workstation_profile == "personal"
         - personal_docker_ce_enabled | bool
+    - role: tailscale
+      when:
+        - workstation_profile == "personal"
+        - personal_tailscale_enabled | bool

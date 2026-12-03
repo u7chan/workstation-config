@@ -43,6 +43,21 @@ docker_apt_packages:
   - docker-buildx-plugin
   - docker-compose-plugin
 
+# Optional personal role. Installs Tailscale and enables tailscaled only: joining
+# the tailnet needs an interactive login and is a documented manual step. Set
+# this to false with Ansible extra vars when Tailscale is not wanted.
+personal_tailscale_enabled: true
+
+tailscale_apt_base_url: "https://pkgs.tailscale.com/stable/ubuntu"
+tailscale_apt_key_url: "{{ tailscale_apt_base_url }}/{{ ansible_facts['distribution_release'] }}.noarmor.gpg"
+tailscale_apt_keyring: "/etc/apt/keyrings/tailscale.gpg"
+tailscale_apt_repository: >-
+  deb [arch=amd64 signed-by={{ tailscale_apt_keyring }}]
+  {{ tailscale_apt_base_url }}
+  {{ ansible_facts['distribution_release'] }} main
+tailscale_apt_packages:
+  - tailscale
+
 chezmoi_version: "2.70.5"
 chezmoi_url: "https://github.com/twpayne/chezmoi/releases/download/v{{ chezmoi_version }}/chezmoi-linux-amd64"
 chezmoi_checksum: "sha256:da4f1346e3626c68cbe3620abc12134d886733420df92e32edb48d0406c7f9e5"

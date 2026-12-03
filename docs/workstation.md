@@ -37,6 +37,8 @@ Claudeが選択されている場合だけ、リポジトリ直下のfragment（
 
 `personal`では任意roleとしてDocker CEも既定で導入します。Dockerを導入しない`personal`構成はAnsibleを直接実行し、`personal_docker_ce_enabled=false`を指定してください。`base`ではDocker repository、package、service、groupのいずれも変更しません。
 
+同じく任意roleとして、Tailscaleも`personal`で既定導入します。導入しない構成は`personal_tailscale_enabled=false`を指定してください。`base`ではTailscaleのrepository、package、serviceのいずれも変更しません。tailnetへの参加は手動です。詳細は[Tailscale（personal限定）](#tailscalepersonal限定)を参照してください。
+
 AI CLIをsubset化する場合は、`WORKSTATION_PERSONAL_AI_TOOLS`へカンマ区切りで指定します。未指定時は5種類すべてを対象にし、空文字を指定するとpersonal AI CLIの更新・integration導入を無効化します。
 
 ```bash
@@ -172,6 +174,45 @@ cmd.exe /d /c ver
 ```
 
 このtestはlocalの`default` Docker context、service状態、`docker info`、Buildx、Compose、およびsmoke containerを検証します。
+
+## Tailscale（personal限定）
+
+`personal`のTailscale roleはTailscale公式stable APT repositoryから`tailscale`を導入し、`tailscaled.service`をsystemdで有効化します。versionは固定しません。目的は、このWSLをtailnetの独立したノードにして、スマホなど別端末からTailscale SSHで入れるようにすることです。WindowsホストのTailscaleとは別ノードとして扱うため、ホスト側のTailscaleが止まっていても動作します。
+
+tailnetへの参加には対話ログイン（またはauth key）が必要です。auth keyをリポジトリへ置かないよう、roleは`tailscale up`を実行しません。導入後に一度だけ、次を実行してください。
+
+```bash
+sudo tailscale up --ssh --hostname=<node-name> --accept-dns=false
+```
+
+- `--ssh`: Tailscale SSHを有効にします。sshdとSSH鍵は使わず、tailnetのIDとACLで認証します。
+- `--hostname`: WindowsホストとWSLのホスト名が同じ場合、tailnet上でどちらか一方に`-1`のような接尾辞が付くため、WSL用の名前を明示します。
+- `--accept-dns=false`: TailscaleのDNS設定をWSLへ反映しません。WSLの名前解決は従来どおりWindows側に任せます。
+
+Tailscale管理コンソール側の設定はリポジトリの管理外です。
+
+- このノードのkey expiryを無効にします。期限が切れると再ログインが必要になり、再起動後の無人運用で接続できなくなります。
+- ACLで、接続元（スマホなど）からこのノードへのSSHだけを許可し、Tailscale SSHのルールも設定します。ルールが`check`の場合は、一定時間ごとにブラウザでの再認証が求められます。
+
+スマホでは、Tailscaleアプリでtailnetに参加し、SSHアプリから`<linux-user>@<node-name>`（MagicDNS名またはTailscale IP）へ接続します。認証はTailscaleが担うため、SSHアプリへパスワードや鍵を登録しない構成です。この認証方式（none認証）に対応しないアプリでは接続できないことがあります。その場合に使うOpenSSH構成は、このリポジトリではまだ提供していません。
+
+### PC再起動後の自動起動
+
+WSLの起動はWindows側の責務で、Ansibleの管理外です。`tailscaled`はsystemdのsystem serviceなので、ディストロが起動すればtailnetへ自動で復帰します。Windowsのタスクスケジューラで、ログオン時に次を実行するタスクを登録してください。
+
+```text
+wsl.exe -d <distro-name> --exec /bin/true
+```
+
+- ログオントリガーのため、再起動後にWindowsへログオンするまで接続できません。ロック画面の段階から接続できるようにする構成は未検証です。
+- ノートPCでは、タスクの既定設定がバッテリー駆動中の開始を許可しません。バッテリー駆動でも開始するよう変更してください。
+- ターミナルをすべて閉じた状態でディストロが起動し続けるかは、環境で確認してください。`wsl --shutdown`の後にタスクを実行し、数分後に`wsl -l --running`で`Running`のままか確かめます。止まる場合は、コマンドを`--exec /bin/sleep infinity`に変え、タスクの実行時間制限を無制限にします。
+
+導入状態は、sudoを使わずに次で確認できます。tailnetへ未参加の場合は、参加手順を表示しますが失敗にはしません。
+
+```bash
+./tests/tailscale-smoke.sh
+```
 
 ## PostgreSQLクライアント（psql）
 

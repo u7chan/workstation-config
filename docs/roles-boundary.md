@@ -35,6 +35,7 @@
 | 個人 CLI スクリプト（myclaude, gac, gpc, http, http-lan, myupdate） | — | 担当 | `personal` role の `scripts/personal-bin/` |
 | 開発ツールの手動更新 | — | 担当 | `myupdate`で選択済みAI CLI、agent-harnessのスキル、mise管理のHerdrを同期更新。再provisioningとも排他 |
 | Docker CE の導入 | — | 担当（オプション） | `docker_ce` role。`personal_docker_ce_enabled=false` で無効化可能 |
+| Tailscale の導入と `tailscaled` の有効化 | — | 担当（オプション） | `tailscale` role。`personal_tailscale_enabled=false` で無効化可能。tailnet への参加（`tailscale up`）、管理コンソールの設定、Windows 側の WSL 自動起動は管理しない。詳細は [workstation.md](workstation.md) の「Tailscale（personal限定）」を参照 |
 
 Pi本体とPi Packagesは`personal`の`update-ai`がmise管理のNode.js/npmとSafe-chain経由で導入・更新します。`personal_ai_tools`でPiが選択されている場合だけglobal scopeへ導入し、`base`では変更しません。要件、Packageごとの所有権、設定merge、Safe-chain経路、検証手順は[Pi Packages一覧](pi-packages.md)に集約しています。
 
@@ -65,4 +66,5 @@ Piユーザー設定でchezmoiが管理する例外は次の4ファイルです�
 - 将来的に work プロファイルを追加する場合は `personal` を継承し、`user.name` / `user.email` を上書きする想定です。
 - Docker CE は `personal` の任意roleです。`personal` 適用時も `--extra-vars personal_docker_ce_enabled=false` で導入をスキップできます。
 - `base` では Docker repository、package、service、group を一切変更しません。
+- Tailscale も `personal` の任意roleです。`personal` 適用時も `--extra-vars personal_tailscale_enabled=false` で導入をスキップできます。`base` では Tailscale の repository、package、service を一切変更しません。
 - AI CLI 設定ファイルは chezmoi source として存在するため、`base` プロファイル適用時もディスク上に配置されますが、AI CLI 本体は `personal` でのみ導入されるため、これらの設定が機能するのは `personal` プロファイルです。
