@@ -20,6 +20,7 @@ run bootstrap.sh syntax                  # 旧L8-9
 run docs.sh links                        # 旧L11-21
 run bootstrap.sh vars                    # 旧L23-25
 run claude.sh settings                   # 旧L26-30
+run antigravity.sh settings              # Antigravity CLIのpermissions.allow fragment
 run mise.sh config                       # 旧L31-50
 run mise.sh playwright                    # playwright-cliの既定browser設定
 run pi.sh keybindings                    # 旧L51-58
@@ -33,6 +34,7 @@ run smoke.sh syntax-tools                # 旧L72-74
 run update-ai.sh syntax                  # 旧L75
 run smoke.sh syntax-ai                   # 旧L76-80
 run claude.sh syntax                     # 旧L81
+run antigravity.sh syntax                # merge-antigravity-settings
 run smoke.sh syntax-more                 # 旧L82-88
 run personal.sh syntax                   # 旧L89
 run smoke.sh syntax-update               # 旧L90

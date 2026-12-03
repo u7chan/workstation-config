@@ -33,7 +33,7 @@ secret、認証state、履歴、ログ、cache、マシン固有設定はリポ�
 
 その後、bootstrapはchezmoiを適用し、AI CLI設定ディレクトリのmode 0700を再適用します。Piが選択されている場合だけchezmoiがPi設定を配置します。WSL2/Windows Terminal向けキーバインド（画像貼り付け`Alt+V`、メッセージキュー復元`Alt+Up`）は`~/.pi/agent/keybindings.json`へ、openai-codexのモデル別context budget（コンパクション費用対策）の`modelOverrides`は`~/.pi/agent/models.json`へ展開します。pi-web-accessのcuratorブラウザを開かない`workflow: "auto-summary"`デフォルトは`~/.pi/agent/web-search.json`へ`create`属性で配布します（既存ファイルは上書きせず、API keyなどの手動追加は維持）。Piが未選択の場合はbootstrapがこれらを削除します。
 
-Claudeが選択されている場合だけ、リポジトリ直下のfragment（`theme`、`statusLine`、`permissions.defaultMode`、`syncClaudeAiSkills`、`syncClaudeAiPlugins`）を`~/.claude/settings.json`へpath単位でmergeしてから`mise install`を再実行します。
+Claudeが選択されている場合だけ、リポジトリ直下のfragment（`theme`、`statusLine`、`permissions.defaultMode`、`syncClaudeAiSkills`、`syncClaudeAiPlugins`）を`~/.claude/settings.json`へpath単位でmergeしてから`mise install`を再実行します。Antigravity CLIが選択されている場合も同様に、`antigravity/settings.json`の`permissions.allow`だけを`~/.gemini/antigravity-cli/settings.json`へpath単位でmergeします。
 
 `personal`では任意roleとしてDocker CEも既定で導入します。Dockerを導入しない`personal`構成はAnsibleを直接実行し、`personal_docker_ce_enabled=false`を指定してください。`base`ではDocker repository、package、service、groupのいずれも変更しません。
 
@@ -155,6 +155,7 @@ cmd.exe /d /c ver
 |-- provisioning/         # bootstrapが$HOMEへ配置する設定の配布元（mise設定など）
 |-- scripts/              # AI CLI更新スクリプトと個人CLI
 |-- claude/               # Claude Code設定のfragment
+|-- antigravity/          # Antigravity CLI設定のfragment
 |-- docs/                 # ガイド類
 `-- tests/                # bootstrap基盤の検証
 ```
@@ -550,7 +551,7 @@ git clone https://github.com/u7chan/herdr-file-viewer ~/workspace/herdr-file-vie
 |---|---|---|
 | Claude Code | `~/.claude/settings.json`のHerdr hook entries、`~/.claude/hooks/herdr-agent-state.sh` | `~/.claude/statusline/`（`statusline.sh`・`statusline.jq`、chezmoi）、および`claude/settings.json`の`theme`・`statusLine`・`permissions.defaultMode`・`syncClaudeAiSkills`・`syncClaudeAiPlugins`（bootstrap merge）。それ以外の個人設定はユーザー管理 |
 | Codex CLI | `~/.codex/hooks.json`、`~/.codex/herdr-agent-state.sh` | 管理しない。設定・model catalog・auth・session・履歴はユーザーruntime |
-| Antigravity CLI | `~/.gemini/config/hooks/herdr-agent-state.sh`、`~/.gemini/config/hooks.json` | 管理しない。`~/.gemini/antigravity-cli/`（`antigravity-oauth-token`・会話DB・履歴・ログ・updater）と`~/.gemini/config/`（`config.json`・`mcp_config.json`・`projects/`）はagyのruntimeとして扱う。Herdrが書く`hooks.json`と`hooks/`だけはHerdr所有 |
+| Antigravity CLI | `~/.gemini/config/hooks/herdr-agent-state.sh`、`~/.gemini/config/hooks.json` | `antigravity/settings.json`の`permissions.allow`だけ（bootstrap merge）。それ以外は管理しない。`~/.gemini/antigravity-cli/`（`antigravity-oauth-token`・会話DB・履歴・ログ・updater）と`~/.gemini/config/`（`config.json`・`mcp_config.json`・`projects/`）はagyのruntimeとして扱う。Herdrが書く`hooks.json`と`hooks/`だけはHerdr所有 |
 | OpenCode | `~/.config/opencode/plugins/herdr-agent-state.js`、`~/.config/opencode/cli.json`、`~/.config/opencode/tui.jsonc`、`~/.config/opencode/herdr-tui-session.js`、`~/.config/opencode/herdr-opencode/`、`~/.config/opencode/package.json` / `package-lock.json` / `node_modules` / `.gitignore`（OpenCode 2のTUIプラグイン登録は`cli.json`が正本で、`tui.jsonc`はv1の残置物） | `~/.config/opencode/opencode.json` |
 | Pi | `~/.pi/agent/extensions/herdr-agent-state.ts` | ユーザー設定・`~/.pi/agent/sessions/**`・履歴は管理しない。ただしPi選択時のみchezmoiが管理するのは4ファイルのみ: WSL2/Windows Terminal向けキーバインド（画像貼り付け`Alt+V`、メッセージキュー復元`Alt+Up`）の`~/.pi/agent/keybindings.json`、openai-codexのモデル別context budget（`modelOverrides`、コンパクション費用対策）の`~/.pi/agent/models.json`、pi-web-accessのcuratorを開かない`workflow: "auto-summary"`デフォルトを`create`属性で配布する`~/.pi/agent/web-search.json`（既存ファイルは上書きしないため、API keyなどの手動追加はユーザーruntime）、チャット出力のIssue / PR番号・コミットSHAをマークダウンリンクにするユーザー全体の指示を配布する`~/.pi/agent/AGENTS.md`。Pi Packageのsession recallもglobal user runtimeとして扱う |
 
@@ -584,6 +585,12 @@ Codex CLIは`personal_ai_tools`の既定対象に含まれ、`update-ai --codex`
 Antigravity CLI（`agy`）も`personal_ai_tools`の既定対象で、`WORKSTATION_PERSONAL_AI_TOOLS=antigravity ./bootstrap personal`のようにsubsetでも選べます。導入は[公式installer](https://antigravity.google/docs/getting-started/)（`curl -fsSL https://antigravity.google/cli/install.sh | bash`）で行いますが、installerは`~/.local/bin/agy`が既にあると`already installed`で終了するため更新には使えません。そのため`update-ai --antigravity`は、未導入ならinstaller、導入済みなら`agy update`を実行します。CLIは既定で15分間隔のbackground self-updaterを持ちますが、`init.bash`の`AGY_CLI_DISABLE_AUTO_UPDATE=true`で停止し、更新主体を`update-ai`（`myupdate`）へ一本化します（Claude Codeの`DISABLE_AUTOUPDATER`と同じ方針）。`agy update`はこの変数の影響を受けず、明示実行では常に最新版を確認します。
 
 `~/.gemini/antigravity-cli/antigravity-oauth-token`（mode 600）はOAuthトークンの保存先で、WSL2ではkeyringではなくこのファイルが使われます。そのため`gnome-keyring`などのsecret-service daemonは不要です。このファイルと会話DB・履歴・ログ・`~/.gemini/config/`配下のagy設定はユーザーruntimeとしてGit管理しません（Herdr所有の`~/.gemini/config/hooks.json`と`hooks/`を除く）。installerは`~/.bashrc`と`~/.profile`へ`# Added by Antigravity CLI installer`付きのPATH追記を行うため、`personal` roleがその行を削除してchezmoi管理の`init.bash`へ一本化します。
+
+`~/.gemini/antigravity-cli/settings.json`は、`permissions.allow`だけをリポジトリが持ちます。Antigravity CLIが選択されている場合、bootstrapが`scripts/merge-antigravity-settings`で`antigravity/settings.json`の`permissions.allow`をこのファイルへpath単位でmergeします。配列は足し合わせず丸ごと置き換えるので、リポジトリの定義が正本です。承認ダイアログの「always allow」でagyが保存したルールや手で書き足したルールは、次のbootstrapで消えます。残すものは`antigravity/settings.json`へPRで足してください。`model`・`trustedWorkspaces`・`permissions.deny`などほかのキーは保持します。
+
+許可するのは、agent-harnessのスキル配布先（`~/.agents/skills`と、そのsymlinkの`~/.claude/skills`）にある`gh`・`playwright`・`herdr`・`review`の`scripts/*.sh`だけです。直接の呼び出しと`bash <パス>`の2形を通し、パスはregexでユーザー名を含めません。`bash`などの広い接頭辞は許可しません。`pw.sh`のブラウザ操作（`run-code`を含む）とHerdrの別エージェント起動スクリプトも、承認なしで通る範囲に含みます。agent-harnessの`_docs/skill-distribution.md`はPlaywrightとHerdrの承認を残す方針ですが、この環境では作業が止まらないことを優先しています。コマンド名の位置でパスを引用符で囲んだ呼び出し（`"<パス>" 引数`）は、agyがどのルールにも当てず承認が出るため、引用符なしで呼びます。
+
+ワークスペース外のスキルファイルの読み取り（`read_file`）は、agyの実行モードがauto（既定）なら承認が出ないため、ルールを持ちません。`accept-edits`などauto以外のモードで使うと、スキルの`SKILL.md`を読むたびに承認が出ます。その場合は`read_file(<releasesの絶対パス>)`が必要です。ユーザー固有のパスになるので、fragmentには入れていません。
 
 cagentはOpenCode Goのランチャーとして導入していましたが、使用しておらず、OpenCode 2ではトップレベルの`opencode --model`が使えないため撤去しました。`home/dot_config/cagent/`は削除済みです。chezmoiはsourceから消えたファイルの配置先を削除しないため、bootstrapが旧`~/.config/cagent/config.yaml`を削除します。`mise`で導入したcagent CLI本体と`~/.config/cagent`配下の残置物はbootstrapの管理対象外であり、不要ならユーザーが手動で削除します（`mise uninstall --all cagent`、必要なら`rm -rf ~/.config/cagent`）。
 

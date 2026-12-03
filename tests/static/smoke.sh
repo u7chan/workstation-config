@@ -19,6 +19,7 @@ case "${1:-}" in
     ;;
   syntax-more)
     bash -n "$ROOT_DIR/tests/claude-settings-smoke.sh"
+    bash -n "$ROOT_DIR/tests/antigravity-settings-smoke.sh"
     bash -n "$ROOT_DIR/tests/statusline-smoke.sh"
     bash -n "$ROOT_DIR/tests/personal-cli-smoke.sh"
     bash -n "$ROOT_DIR/tests/docker-smoke.sh"
@@ -42,6 +43,7 @@ case "${1:-}" in
     "$ROOT_DIR/tests/pi-keybindings-smoke.sh"
     "$ROOT_DIR/tests/pi-web-search-smoke.sh"
     "$ROOT_DIR/tests/claude-settings-smoke.sh"
+    "$ROOT_DIR/tests/antigravity-settings-smoke.sh"
     "$ROOT_DIR/tests/statusline-smoke.sh"
     ;;
   *)
