@@ -1,0 +1,20 @@
+[Unit]
+Description=Herdr session server
+After=network.target
+
+[Service]
+Type=exec
+User={{ ansible_facts['user_id'] }}
+WorkingDirectory=~
+Environment="MISE_CONFIG_FILE={{ base_mise_env.MISE_CONFIG_FILE }}"
+Environment="PATH={{ ansible_facts['user_dir'] }}/.local/share/mise/shims:{{ ansible_facts['user_dir'] }}/.local/bin:{{ ansible_facts['user_dir'] }}/.opencode/bin:/usr/local/bin:/usr/bin:/bin"
+# The absolute socket path also works before a WSLg login sets XDG_RUNTIME_DIR.
+Environment=WAYLAND_DISPLAY=/mnt/wslg/runtime-dir/wayland-0
+ExecStart="{{ ansible_facts['user_dir'] }}/.local/share/mise/shims/herdr" server
+# Let Herdr save the session before systemd cleans up the pane processes.
+KillMode=mixed
+Restart=on-failure
+RestartSec=5s
+
+[Install]
+WantedBy=multi-user.target

@@ -513,6 +513,27 @@ pluginやflavorを追加・更新する場合は`package.toml`の宣言を更新
 
 ## HerdrとAI CLI
 
+### WSL起動時のHerdrサーバー
+
+systemdが有効なWSLでは、`base`と`personal`のどちらのbootstrapでも`herdr.service`を登録します。次回のディストリビューション起動時に、設定を適用したLinuxユーザー権限で`herdr server`が立ち上がります。端末からは`herdr`でそのセッションに接続できます。
+
+既にbootstrap済みの環境では、リポジトリのルートからHerdrのサービス登録だけを実行できます。`-K`でsudoの認証を行います。
+
+```bash
+(cd ansible && ansible-playbook playbook.yml -K --extra-vars workstation_profile=base --tags herdr-service)
+```
+
+稼働中のペインを閉じずに設定を適用できるよう、サービスの有効化は次回のWSL起動から反映します。起動後に状態と接続先を確認できます。
+
+```bash
+systemctl status herdr.service
+herdr status server
+```
+
+Windowsログオン時にWSL自体を起動する手順は[PC再起動後の自動起動](#pc再起動後の自動起動)を参照してください。
+
+### Herdr本体とAI CLI integration
+
 Herdr本体はmiseで管理します。Herdrはbootstrapごとに`latest`を解決するため、リポジトリのlockfileに記録されたHerdr版は固定値として扱いません。Claude Code、Codex CLI、OpenCode、Pi、Antigravity CLIは`personal`プロファイルだけで導入し、`personal_ai_tools`で選択されたCLIだけにHerdr公式integrationを導入します。integrationはAI CLI本体の導入後に`herdr integration install <agent>`で設定し、`herdr integration status`で選択対象が`current`であることを検証します。選択から外れた既存integrationは自動削除しません。廃止した`cagent`も例外ではなく、bootstrapが削除するのはリポジトリ管理の`~/.config/cagent/config.yaml`だけです。`mise`で導入したcagent CLI本体と`~/.config/cagent`配下の残置物は残るため、不要なら手動で削除します（具体的なコマンドは後述）。`base`プロファイルではAI CLI本体・integrationとも導入しません。
 
 各AI CLIの導入・更新方式は次のとおりです。PiとCodex CLIはnpmをSafe-chain経由で`--ignore-scripts`付きで導入します。Claude CodeとOpenCodeは各公式installerで最新版を導入します。Antigravity CLI（`agy`）は公式installerで導入し、2回目以降は`agy update`で更新します（installerは`~/.local/bin/agy`が既にあると何もせず終了するため、再実行では更新されません）。Antigravity CLI内蔵のbackground updaterは`init.bash`の`AGY_CLI_DISABLE_AUTO_UPDATE`で停止し、更新主体を`update-ai`へ一本化します。Herdr integration名は`antigravity-cli`でtool名と一致しないため、`personal_herdr_integration_names`で対応づけます。
