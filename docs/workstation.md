@@ -804,9 +804,9 @@ CIのstatic jobは`ubuntu-slim`上でbootstrapやmise installを行わず、`tes
 
 シェルプロンプトはStarshipで一元管理します。本体はmise、設定はchezmoi管理の`~/.config/starship.toml`で行います。Bashは`init.bash`でStarshipを一度だけ初期化し、独自のPS1や`git_branch`関数は使用しません。
 
-presetはStarship公式の[no-nerd-font](https://starship.rs/presets/no-nerd-font)をそのまま使い、記号は絵文字とpowerline記号だけなので、Nerd Font未導入のターミナルでもアイコンが欠けません。presetは`format`を指定しないためデフォルトの2行表示になります。
+presetはStarship公式の[no-nerd-font](https://starship.rs/presets/no-nerd-font)をそのまま使い、記号を絵文字とpowerline記号に限定しているためNerd Fontは不要です。ただしPowerline記号（U+E0A0など）の字形は端末のフォントとフォールバックに依存します。presetは`format`を指定しないためデフォルトの2行表示になります。
 
-デフォルトの`format`は`$all`で、`$gcloud`・`$aws`・`$openstack`が有効なままだと、ログイン中のアカウント名やプロジェクト名がプロンプトに常時表示されます。エージェントがTTYを読む経路で個人情報が渡るため、この3モジュールは`disabled = true`にしています。`azure`・`kubernetes`・`localip`・`mise`・`nats`は既定で無効、`username`・`hostname`はrootまたはSSH接続時のみ表示されます。設定を反映する場合は次を実行してください。
+デフォルトの`format`は`$all`で、対応するクラウド設定があると`$gcloud`・`$aws`・`$openstack`がアカウント名・プロファイル名・プロジェクト名を表示し得ます。`$pulumi`はPulumiアカウント名を、`$docker_context`は`DOCKER_HOST`の接続URI（ユーザー名を含み得る）を表示します。エージェントがTTYを読む経路で個人情報が渡らないよう、3つのクラウドモジュールと`docker_context`は`disabled = true`にし、`pulumi`は`format`から`$username`を除外しています。`azure`・`kubernetes`・`localip`・`mise`・`nats`は既定で無効です。`username`はrootまたは`LOGNAME`が実ユーザー名と異なる場合、`hostname`はSSH接続時にのみ表示されます。設定を反映する場合は次を実行してください。
 
 ```bash
 chezmoi apply ~/.config/starship.toml

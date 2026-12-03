@@ -145,7 +145,7 @@ wsl -l
 | `disabledProfileSources` | WSLの動的プロファイル自動生成を無効化し、手動プロファイルとの重複を防ぐ。 |
 | WSLの`commandline` | 自動検出プロファイルに依存せず、指定したディストリビューションを起動する。 |
 
-フォントの導入手順は[workstation-notes](https://github.com/u7chan/workstation-notes)を参照してください。フォント未導入でもStarshipのプロンプトは表示できますが、Claude Codeのstatus lineやHerdrなどが使うアイコンが正しく表示されません。Nerd Fontsの`Meslo.zip`には`MesloLGS`/`MesloLGM`/`MesloLGL`系のバリアントのみが含まれるため、インストールしたバリアントの実際のファミリー名（例: `MesloLGM Nerd Font`）を`font.face`に指定してください。
+フォントの導入手順は[workstation-notes](https://github.com/u7chan/workstation-notes)を参照してください。StarshipはNerd Fontを必要としませんが、Powerline記号の字形は端末のフォントに依存します。フォント未導入だとClaude Codeのstatus lineやHerdrなどが使うアイコンも正しく表示されません。Nerd Fontsの`Meslo.zip`には`MesloLGS`/`MesloLGM`/`MesloLGL`系のバリアントのみが含まれるため、インストールしたバリアントの実際のファミリー名（例: `MesloLGM Nerd Font`）を`font.face`に指定してください。
 
 ## 反映と復元
 
