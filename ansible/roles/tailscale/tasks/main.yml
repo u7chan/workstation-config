@@ -2,13 +2,9 @@
 # Installs Tailscale and enables tailscaled. This role never runs `tailscale up`:
 # joining the tailnet needs an interactive login (or an auth key, which must not
 # live in this repository), so it stays a documented manual step.
-- name: Create APT keyring directory
-  become: true
-  ansible.builtin.file:
-    path: /etc/apt/keyrings
-    state: directory
-    mode: "0755"
-
+# The keyring path and repository line match Tailscale's official setup on purpose
+# (see tailscale_apt_keyring in vars/main.yml), so an existing official entry is
+# reused and the key it already installed is left untouched (force: false).
 - name: Install Tailscale repository signing key
   become: true
   ansible.builtin.get_url:
@@ -43,6 +39,7 @@
   ansible.builtin.debug:
     msg: >-
       Tailscale was installed. Join the tailnet once with
-      `sudo tailscale up --ssh --hostname=<node-name> --accept-dns=false`
+      `sudo tailscale up --ssh --hostname=NODE_NAME --accept-dns=false`
+      (replace NODE_NAME with the name for this WSL node)
       (see docs/workstation.md, "Tailscale（personal限定）").
   when: tailscale_package.changed

@@ -12,14 +12,38 @@ case "${1:-}" in
     grep -Fq -- '- tailscale' "$vars_file"
     grep -Fq 'tailscaled.service' "$tailscale_tasks"
 
-    # The role is personal-only and switchable: both conditions must sit on the
-    # tailscale role entry itself, not on a neighbouring role.
-    role_block=$(awk '
-      /^    - role: / { in_tailscale = ($0 == "    - role: tailscale") }
-      in_tailscale { print }
+    # The role is personal-only and switchable: both conditions must be live items
+    # of the `when:` list on the tailscale role entry itself, not on a neighbouring
+    # role. Comment lines are dropped first and the items are matched as whole
+    # lines, so a commented-out condition does not satisfy the check.
+    role_when=$(awk '
+      {
+        indent = match($0, /[^ ]/) - 1
+        if (indent < 0) next
+        is_comment = ($0 ~ /^ *#/)
+        if (indent <= 4 && !is_comment) { in_tailscale = ($0 == "    - role: tailscale"); next }
+        if (in_tailscale && !is_comment) print
+      }
     ' "$playbook")
-    printf '%s\n' "$role_block" | grep -Fq 'workstation_profile == "personal"'
-    printf '%s\n' "$role_block" | grep -Fq 'personal_tailscale_enabled | bool'
+    printf '%s\n' "$role_when" | grep -Eq '^      when:$'
+    printf '%s\n' "$role_when" | grep -Eq '^        - workstation_profile == "personal"$'
+    printf '%s\n' "$role_when" | grep -Eq '^        - personal_tailscale_enabled \| bool$'
+
+    # Keep the keyring path and the repository line identical to Tailscale's own
+    # setup. A second entry for the same source with a different Signed-By (for
+    # example another keyring path or an extra arch option) makes APT fail to read
+    # its sources on a workstation that already followed the official instructions.
+    grep -Fxq 'tailscale_apt_keyring: "/usr/share/keyrings/tailscale-archive-keyring.gpg"' "$vars_file"
+    tailscale_repository=$(awk '
+      /^tailscale_apt_repository:/ { in_repo = 1; next }
+      in_repo && /^[^ ]/ { in_repo = 0 }
+      in_repo { print }
+    ' "$vars_file")
+    printf '%s\n' "$tailscale_repository" | grep -Fq 'deb [signed-by={{ tailscale_apt_keyring }}]'
+    if printf '%s\n' "$tailscale_repository" | grep -Fq 'arch='; then
+      printf 'The Tailscale APT repository line must not add options beyond signed-by.\n' >&2
+      exit 1
+    fi
 
     # base must never touch Tailscale repository, package or service.
     if grep -rqi tailscale "$ROOT_DIR/ansible/roles/base"; then
@@ -41,7 +65,8 @@ case "${1:-}" in
     workstation_doc="$ROOT_DIR/docs/workstation.md"
     grep -Fq '## Tailscale（personal限定）' "$workstation_doc"
     grep -Fq '[Tailscale（personal限定）](#tailscalepersonal限定)' "$workstation_doc"
-    grep -Fq 'sudo tailscale up --ssh --hostname=<node-name> --accept-dns=false' "$workstation_doc"
+    grep -Fq 'sudo tailscale up --ssh --hostname=NODE_NAME --accept-dns=false' "$workstation_doc"
+    grep -Fq 'NODE_NAME' "$ROOT_DIR/tests/tailscale-smoke.sh"
     grep -Fq 'personal_tailscale_enabled=false' "$workstation_doc"
     grep -Fq './tests/tailscale-smoke.sh' "$workstation_doc"
     grep -Fq '[workstation.md](workstation.md) の「Tailscale（personal限定）」' "$ROOT_DIR/docs/roles-boundary.md"

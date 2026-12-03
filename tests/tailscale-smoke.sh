@@ -17,7 +17,8 @@ systemctl is-active --quiet tailscaled.service
 backend_state=$(tailscale status --json | jq -r '.BackendState')
 if [[ $backend_state != Running ]]; then
   printf 'note: Tailscale is installed but not connected (BackendState=%s).\n' "$backend_state" >&2
-  printf 'note: join the tailnet once with: sudo tailscale up --ssh --hostname=<node-name> --accept-dns=false\n' >&2
+  printf 'note: join the tailnet once with: sudo tailscale up --ssh --hostname=NODE_NAME --accept-dns=false\n' >&2
+  printf 'note: replace NODE_NAME with the name for this WSL node.\n' >&2
 fi
 
 printf 'Tailscale smoke checks passed.\n'

@@ -179,10 +179,12 @@ cmd.exe /d /c ver
 
 `personal`のTailscale roleはTailscale公式stable APT repositoryから`tailscale`を導入し、`tailscaled.service`をsystemdで有効化します。versionは固定しません。目的は、このWSLをtailnetの独立したノードにして、スマホなど別端末からTailscale SSHで入れるようにすることです。WindowsホストのTailscaleとは別ノードとして扱うため、ホスト側のTailscaleが止まっていても動作します。
 
-tailnetへの参加には対話ログイン（またはauth key）が必要です。auth keyをリポジトリへ置かないよう、roleは`tailscale up`を実行しません。導入後に一度だけ、次を実行してください。
+鍵とrepositoryの定義は、Tailscale公式の手順と同じkeyringのパス（`/usr/share/keyrings/tailscale-archive-keyring.gpg`）とrepository行にしています。公式の手順で導入済みの環境に適用しても、既存の設定を再利用します。同じrepositoryを別の鍵パスで二重に登録すると、APTがsourceを読めなくなるためです。
+
+tailnetへの参加には対話ログイン（またはauth key）が必要です。auth keyをリポジトリへ置かないよう、roleは`tailscale up`を実行しません。導入後に一度だけ、次を実行してください。`NODE_NAME`は、WSL用に決めたノード名（例: PC名に`-wsl`を付けた名前）へ置き換えます。置き換えずに実行すると、意図しない名前で参加します。
 
 ```bash
-sudo tailscale up --ssh --hostname=<node-name> --accept-dns=false
+sudo tailscale up --ssh --hostname=NODE_NAME --accept-dns=false
 ```
 
 - `--ssh`: Tailscale SSHを有効にします。sshdとSSH鍵は使わず、tailnetのIDとACLで認証します。
@@ -194,7 +196,7 @@ Tailscale管理コンソール側の設定はリポジトリの管理外です�
 - このノードのkey expiryを無効にします。期限が切れると再ログインが必要になり、再起動後の無人運用で接続できなくなります。
 - ACLで、接続元（スマホなど）からこのノードへのSSHだけを許可し、Tailscale SSHのルールも設定します。ルールが`check`の場合は、一定時間ごとにブラウザでの再認証が求められます。
 
-スマホでは、Tailscaleアプリでtailnetに参加し、SSHアプリから`<linux-user>@<node-name>`（MagicDNS名またはTailscale IP）へ接続します。認証はTailscaleが担うため、SSHアプリへパスワードや鍵を登録しない構成です。この認証方式（none認証）に対応しないアプリでは接続できないことがあります。その場合に使うOpenSSH構成は、このリポジトリではまだ提供していません。
+スマホでは、Tailscaleアプリでtailnetに参加し、SSHアプリからWSLのLinuxユーザーで接続します。ホストには、上で付けた`NODE_NAME`（MagicDNS名）またはTailscale IPを指定します。認証はTailscaleが担うため、SSHアプリへパスワードや鍵を登録しない構成です。この認証方式（none認証）に対応しないアプリでは接続できないことがあります。その場合に使うOpenSSH構成は、このリポジトリではまだ提供していません。
 
 ### PC再起動後の自動起動
 

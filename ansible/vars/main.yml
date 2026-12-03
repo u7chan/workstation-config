@@ -50,9 +50,13 @@ personal_tailscale_enabled: true
 
 tailscale_apt_base_url: "https://pkgs.tailscale.com/stable/ubuntu"
 tailscale_apt_key_url: "{{ tailscale_apt_base_url }}/{{ ansible_facts['distribution_release'] }}.noarmor.gpg"
-tailscale_apt_keyring: "/etc/apt/keyrings/tailscale.gpg"
+# Keep the keyring path and the repository line identical to Tailscale's own
+# instructions (and `tailscale-keyring.list`). A workstation that was already set
+# up with them then reuses the existing entry. A second entry for the same source
+# with a different Signed-By makes APT fail to read its sources at all.
+tailscale_apt_keyring: "/usr/share/keyrings/tailscale-archive-keyring.gpg"
 tailscale_apt_repository: >-
-  deb [arch=amd64 signed-by={{ tailscale_apt_keyring }}]
+  deb [signed-by={{ tailscale_apt_keyring }}]
   {{ tailscale_apt_base_url }}
   {{ ansible_facts['distribution_release'] }} main
 tailscale_apt_packages:
