@@ -326,6 +326,8 @@ playwright-cli install-browser chromium
 ./tests/playwright-cli-smoke.sh
 ```
 
+CLIの既定channelはシステムのGoogle Chromeで、このワークステーションには入れていません。そのため`~/.playwright/cli.config.json`（sourceは`home/dot_playwright/cli.config.json`）で既定browserを`chromium`（channel `chrome-for-testing`）に固定しています。smokeは`--browser=chromium`を明示する経路と、省略する経路の両方をopen→closeし、後者が失敗したときはchezmoiの反映漏れを指摘します。
+
 ## Neovim
 
 設定はchezmoiが`~/.config/nvim`へ配置し、Neovim本体はmiseだけで管理します。初回起動時にプラグインを取得します。

@@ -47,6 +47,18 @@ trap cleanup EXIT
 smoke_opened=true
 "$playwright_cli_bin" "-s=$smoke_session" close >/dev/null
 smoke_opened=false
+
+# A plain `open` must reach the same provisioned Chromium. Without
+# ~/.playwright/cli.config.json the CLI falls back to the system Chrome
+# channel, which this workstation does not install.
+if ! "$playwright_cli_bin" "-s=$smoke_session" open about:blank >/dev/null 2>&1; then
+  printf 'playwright-cli-smoke: a plain open failed; apply %s with chezmoi\n' \
+    "$HOME/.playwright/cli.config.json" >&2
+  exit 1
+fi
+smoke_opened=true
+"$playwright_cli_bin" "-s=$smoke_session" close >/dev/null
+smoke_opened=false
 trap - EXIT
 
 printf 'playwright-cli smoke checks passed: %s\n' "$("$playwright_cli_bin" --version)"

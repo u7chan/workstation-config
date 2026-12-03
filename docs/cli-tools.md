@@ -24,7 +24,9 @@ Playwright CLI用のChromiumは、provision時にCLIが要求するrevisionに�
 ./tests/playwright-cli-smoke.sh
 ```
 
-手動で`mise upgrade`を実行した場合は、次回のsmokeでブラウザrevisionのずれや不足を検知します。失敗した場合の復旧は次の1コマンドです。
+このワークステーションにはシステムのGoogle Chromeを入れず、Chromium for Testingだけを導入します。Playwright CLIの既定は`chrome`channel（システムのGoogle Chrome）なので、既定のまま`--browser`を省略すると`Chromium distribution 'chrome' is not found`で失敗します。この差を埋めるため、`~/.playwright/cli.config.json`（chezmoi管理、sourceは`home/dot_playwright/cli.config.json`）で既定browserを`chromium`（channel `chrome-for-testing`）に固定しています。`--browser`を省略しても、`--browser=chromium`と同じく導入済みのChromiumで開きます。
+
+手動で`mise upgrade`を実行した場合は、次回のsmokeでブラウザrevisionのずれや不足を検知します。smokeは`--browser=chromium`の経路と、`--browser`を省略した経路の両方で`about:blank`をheadless openします。失敗した場合の復旧は次の1コマンドです。
 
 ```bash
 playwright-cli install-browser chromium

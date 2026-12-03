@@ -40,3 +40,9 @@ cagentはOpenCode 2では使えないため管理対象から外しました。`
 日本語フォントの優先順は`home/dot_config/fontconfig/fonts.conf`（実配置先`~/.config/fontconfig/fonts.conf`）でchezmoi管理します。WSLの`fonts-wqy-zenhei`が`/etc/fonts/conf.d/64-wqy-zenhei.conf`でgeneric familyの先頭に中国語フォントを挿入するため、Chromium系ツールのCJKフォールバックが中国語字形になります。
 
 この設定はWenQuanYi Zen Heiより前にNoto CJK JPを並べ、LatinはDejaVuのまま残します。prefer先の実体は`base` roleが`fonts-noto-cjk`で導入します（詳細は[Workstation構成ガイド](../docs/workstation.md)の「日本語フォント（CJKフォールバック）」）。
+
+## Playwright CLI
+
+Playwright CLIのグローバル設定は`home/dot_playwright/cli.config.json`（実配置先`~/.playwright/cli.config.json`）でchezmoi管理します。CLIの既定channelはシステムのGoogle Chromeで、このワークステーションには入れていません。`base` roleはChromium for Testingだけを導入するため、既定browserを`chromium`（channel `chrome-for-testing`）に固定し、`--browser`を省略した`playwright-cli open`も導入済みのChromiumで開くようにしています。プロジェクト直下の`.playwright/cli.config.json`はこの設定へ重ねて評価されます。
+
+`~/.playwright/`（設定）と`~/.playwright-cli/`（snapshot等の成果物）は別ディレクトリで、後者は管理しません。
