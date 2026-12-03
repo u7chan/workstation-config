@@ -138,14 +138,14 @@ wsl -l
 | `ctrl+enter` → `ESC[27;5;13~` | herdr-file-viewerのツリーで`Ctrl+Enter`（既定アクション実行）をアプリへ送信する（Windows Terminalはデフォルトで送信しない）。 |
 | `ctrl+w` → `null` | ターミナルタブの誤終了を防ぎ、Herdrのパネル操作との競合を避ける。 |
 | `colorScheme: One Half Dark` | Windows Terminal標準の配色へ統一し、未定義の`Dimidium`には依存しない。 |
-| `font.face: MesloLGM Nerd Font` | Starshipなどが使うNerd Fontアイコンを正しく表示する。 |
+| `font.face: MesloLGM Nerd Font` | Claude Codeのstatus lineやHerdrなどが使うNerd Fontアイコンを正しく表示する（Starshipはno-nerd-font presetのため不要）。 |
 | `opacity: 50` / `useAcrylic: true` | 背景を半透明のアクリル表示にする。 |
 | `defaultProfile` | 固定GUIDの`Windows PowerShell`プロファイルを既定にする。 |
 | `Windows PowerShell`の`commandline` | 手動プロファイルが`cmd.exe`ではなく`powershell.exe`を起動するようにする。 |
 | `disabledProfileSources` | WSLの動的プロファイル自動生成を無効化し、手動プロファイルとの重複を防ぐ。 |
 | WSLの`commandline` | 自動検出プロファイルに依存せず、指定したディストリビューションを起動する。 |
 
-フォントの導入手順は[workstation-notes](https://github.com/u7chan/workstation-notes)を参照してください。フォント未導入の状態では、アイコンや区切り文字が正しく表示されません。Nerd Fontsの`Meslo.zip`には`MesloLGS`/`MesloLGM`/`MesloLGL`系のバリアントのみが含まれるため、インストールしたバリアントの実際のファミリー名（例: `MesloLGM Nerd Font`）を`font.face`に指定してください。
+フォントの導入手順は[workstation-notes](https://github.com/u7chan/workstation-notes)を参照してください。StarshipはNerd Fontを必要としませんが、Powerline記号の字形は端末のフォントに依存します。フォント未導入だとClaude Codeのstatus lineやHerdrなどが使うアイコンも正しく表示されません。Nerd Fontsの`Meslo.zip`には`MesloLGS`/`MesloLGM`/`MesloLGL`系のバリアントのみが含まれるため、インストールしたバリアントの実際のファミリー名（例: `MesloLGM Nerd Font`）を`font.face`に指定してください。
 
 ## 反映と復元
 
