@@ -806,7 +806,7 @@ CIのstatic jobは`ubuntu-slim`上でbootstrapやmise installを行わず、`tes
 
 presetはStarship公式の[no-nerd-font](https://starship.rs/presets/no-nerd-font)をそのまま使い、記号を絵文字とpowerline記号に限定しているためNerd Fontは不要です。ただしPowerline記号（U+E0A0など）の字形は端末のフォントとフォールバックに依存します。presetは`format`を指定しないためデフォルトの2行表示になります。
 
-デフォルトの`format`は`$all`で、対応するクラウド設定があると`$gcloud`・`$aws`・`$openstack`がアカウント名・プロファイル名・プロジェクト名を表示し得ます。`$pulumi`はPulumiアカウント名を、`$docker_context`は`DOCKER_HOST`の接続URI（ユーザー名を含み得る）を表示します。エージェントがTTYを読む経路で個人情報が渡らないよう、3つのクラウドモジュールと`docker_context`は`disabled = true`にし、`pulumi`は`format`から`$username`を除外しています。`azure`・`kubernetes`・`localip`・`mise`・`nats`は既定で無効です。`username`はrootまたは`LOGNAME`が実ユーザー名と異なる場合、`hostname`はSSH接続時にのみ表示されます。設定を反映する場合は次を実行してください。
+デフォルトの`format`は`$all`で、対応するクラウド設定があると`$gcloud`・`$aws`・`$openstack`がアカウント名・プロファイル名・プロジェクト名を表示し得ます。`$pulumi`はPulumiアカウント名やownerを含むスタック名を、`$docker_context`は`DOCKER_HOST`の接続URI（ユーザー名を含み得る）を表示します。エージェントがTTYを読む経路で個人情報が渡らないよう、`gcloud`・`aws`・`openstack`・`docker_context`・`pulumi`は`disabled = true`にしています。`azure`・`kubernetes`・`localip`・`mise`・`nats`は既定で無効です。`username`はroot・`LOGNAME`が実ユーザー名と異なる場合・SSH接続時のいずれか、`hostname`はSSH接続時にのみ表示されます。設定を反映する場合は次を実行してください。
 
 ```bash
 chezmoi apply ~/.config/starship.toml

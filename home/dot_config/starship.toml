@@ -18,8 +18,8 @@ symbol = "[⬢](bold green) "
 
 [pulumi]
 symbol = "🧊 "
-# 既定の format は Pulumi アカウント名（$username）を表示するため除外する
-format = "via [$symbol$stack]($style) "
+# 既定の format は Pulumi アカウント名を表示し、$stack も owner を含む完全修飾名になり得る
+disabled = true
 
 # アカウント名や接続 URI がプロンプト（TTY）に出ないよう無効化
 [aws]
