@@ -326,7 +326,15 @@ playwright-cli install-browser chromium
 ./tests/playwright-cli-smoke.sh
 ```
 
-CLIの既定channelはシステムのGoogle Chromeで、このワークステーションには入れていません。そのため`~/.playwright/cli.config.json`（sourceは`home/dot_playwright/cli.config.json`）で既定browserを`chromium`（channel `chrome-for-testing`）に固定しています。smokeは`--browser=chromium`を明示する経路と、省略する経路の両方をopen→closeします。省略する経路はプロジェクト設定の影響を受けないよう一時ディレクトリで実行し、失敗したときはchezmoiの反映漏れ（`./bootstrap`）を指摘します。
+CLIの既定channelはシステムのGoogle Chromeで、このワークステーションには入れていません。そのため`~/.playwright/cli.config.json`（sourceは`home/dot_playwright/cli.config.json`）で既定browserを`chromium`（channel `chrome-for-testing`）に固定しています。smokeは`--browser=chromium`を明示する経路と、省略する経路の両方をopen→closeします。省略する経路はプロジェクト設定の影響を受けないよう一時ディレクトリで実行し、失敗したときはchezmoiの反映漏れを指摘します。
+
+反映漏れの場合は、`./bootstrap`ではなく対象ファイルだけをchezmoiで配布します（`./bootstrap`は既定で`personal` profile全体を適用するため）。
+
+```bash
+mkdir -p ~/.playwright
+chezmoi apply --source "$PWD/home" --no-tty --force ~/.playwright/cli.config.json
+./tests/playwright-cli-smoke.sh
+```
 
 ## Neovim
 

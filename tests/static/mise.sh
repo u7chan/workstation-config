@@ -80,6 +80,10 @@ case "${1:-}" in
     grep -Fq '~/.playwright/cli.config.json' "$ROOT_DIR/docs/cli-tools.md"
     grep -Fq '~/.playwright/cli.config.json' "$ROOT_DIR/docs/workstation.md"
     grep -Fq '~/.playwright/cli.config.json' "$ROOT_DIR/home/README.md"
+    # The recovery path must apply only the managed file: `./bootstrap`
+    # applies a whole profile, including the personal git config.
+    grep -Fq 'chezmoi apply --source "$PWD/home" --no-tty --force ~/.playwright/cli.config.json' \
+      "$ROOT_DIR/docs/cli-tools.md"
     # The smoke must keep covering the bare `open` path, which only works with
     # the global config above, and must keep it isolated from project configs.
     grep -Fq 'run_plain open about:blank' "$ROOT_DIR/tests/playwright-cli-smoke.sh"

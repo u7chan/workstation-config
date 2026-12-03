@@ -35,10 +35,11 @@ playwright-cli install-browser chromium
 ./tests/playwright-cli-smoke.sh
 ```
 
-`a plain open failed`の場合は、グローバル設定が未反映です。`./bootstrap`でchezmoiの設定（`~/.playwright/cli.config.json`）を配布してからsmokeを再実行します。
+`a plain open failed`の場合は、グローバル設定が未反映です。`./bootstrap`はprofile全体（既定は`personal`）を適用するため、この復旧では使いません。リポジトリのルートで対象ファイルだけをchezmoiで配布してからsmokeを再実行します。
 
 ```bash
-./bootstrap
+mkdir -p ~/.playwright
+chezmoi apply --source "$PWD/home" --no-tty --force ~/.playwright/cli.config.json
 ./tests/playwright-cli-smoke.sh
 ```
 
