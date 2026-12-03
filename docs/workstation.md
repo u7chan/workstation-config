@@ -804,7 +804,9 @@ CIのstatic jobは`ubuntu-slim`上でbootstrapやmise installを行わず、`tes
 
 シェルプロンプトはStarshipで一元管理します。本体はmise、設定はchezmoi管理の`~/.config/starship.toml`で行います。Bashは`init.bash`でStarshipを一度だけ初期化し、独自のPS1や`git_branch`関数は使用しません。
 
-現在のpresetはCatppuccin Mochaベースのpowerlineスタイルです。Nerd Font対応フォントがないとセパレーターやアイコンが文字化けするため、ターミナル側の設定を合わせてください。`line_break`を無効にしているため、プロンプトは1行で表示されます。設定を変更した場合は次を実行してください。
+presetはStarship公式の[no-nerd-font](https://starship.rs/presets/no-nerd-font)をそのまま使い、記号は絵文字とpowerline記号だけなので、Nerd Font未導入のターミナルでもアイコンが欠けません。presetは`format`を指定しないためデフォルトの2行表示になります。
+
+デフォルトの`format`は`$all`で、`$gcloud`・`$aws`・`$openstack`が有効なままだと、ログイン中のアカウント名やプロジェクト名がプロンプトに常時表示されます。エージェントがTTYを読む経路で個人情報が渡るため、この3モジュールは`disabled = true`にしています。`azure`・`kubernetes`・`localip`・`mise`・`nats`は既定で無効、`username`・`hostname`はrootまたはSSH接続時のみ表示されます。設定を反映する場合は次を実行してください。
 
 ```bash
 chezmoi apply ~/.config/starship.toml
