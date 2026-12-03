@@ -21,6 +21,7 @@ Ubuntu 26.04 WSL2 上の開発環境を、コードで定義し再現可能に�
 | ランタイム管理 | mise |
 | Shell | Bash + Starship |
 | コンテナ | Docker CE |
+| リモートアクセス | Tailscale |
 | エディタ | Neovim |
 | ファイルマネージャ | Yazi |
 | AI CLI | Antigravity CLI / Claude Code / Codex CLI / OpenCode / Pi / Herdr |

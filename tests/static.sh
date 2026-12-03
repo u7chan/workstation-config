@@ -65,6 +65,7 @@ run mise.sh gh                           # 旧L301
 run ansible.sh vars-packages             # 旧L302-303
 run fontconfig.sh config                 # CJKフォールバックを日本語字形に固定
 run docker.sh docker                     # 旧L305-316
+run tailscale.sh tailscale               # Tailscale（personal限定）のrole・条件・smoke
 run bootstrap.sh sudo-env                # 旧L317-330
 run windows-terminal.sh doc-json         # 旧L332-378
 run gitconfig.sh suite                   # 旧L380-441
