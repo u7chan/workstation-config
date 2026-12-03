@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "command(regex:/home/[^/]+/\\.(agents|claude)/skills/(gh|playwright|herdr|review)/scripts/[A-Za-z0-9_.-]+\\.sh)",
+      "command(regex:bash /home/[^/]+/\\.(agents|claude)/skills/(gh|playwright|herdr|review)/scripts/[A-Za-z0-9_.-]+\\.sh)"
+    ]
+  }
+}

@@ -1,0 +1,78 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+readonly ROOT_DIR
+readonly FRAGMENT_PATH="$ROOT_DIR/antigravity/settings.json"
+readonly SETTINGS_DIR="${HOME:?}/.gemini/antigravity-cli"
+readonly SETTINGS_PATH="$SETTINGS_DIR/settings.json"
+# Only these paths are owned by the repository. Everything else in the user's
+# settings.json is preserved. permissions.allow is replaced as a whole instead
+# of unioned: the repository is the source of truth, so a rule saved from the
+# agy approval dialog ("always allow") is dropped on the next merge and has to
+# be added to the fragment to persist.
+readonly MANAGED_PATHS='[["permissions","allow"]]'
+
+die() {
+  printf 'merge-antigravity-settings: %s\n' "$*" >&2
+  exit 1
+}
+
+[[ -r $FRAGMENT_PATH ]] || die "cannot read settings fragment: $FRAGMENT_PATH"
+command -v jq >/dev/null 2>&1 || die "jq is required"
+
+umask 077
+mkdir -p -- "$SETTINGS_DIR"
+
+if ! jq -e --argjson paths "$MANAGED_PATHS" '
+  . as $fragment
+  | if type == "object"
+    then [$paths[] | . as $path | ($fragment | getpath($path)) != null] | all
+    else false
+    end
+' "$FRAGMENT_PATH" >/dev/null; then
+  die "settings fragment must be a JSON object defining every managed path: $MANAGED_PATHS"
+fi
+
+# A file holding several JSON documents (e.g. two concatenated objects) still
+# passes `jq -e 'type == "object"'`, which only reports the last document, and
+# would shift the slurped indexes below. Require exactly one object per file.
+if ! jq -se 'length == 1 and (.[0] | type == "object")' "$FRAGMENT_PATH" >/dev/null; then
+  die "settings fragment must hold exactly one JSON object: $FRAGMENT_PATH"
+fi
+
+# The array replaces the user's rules, so a wrong type would break agy's settings.
+if ! jq -e '.permissions.allow | type == "array" and all(type == "string")' "$FRAGMENT_PATH" >/dev/null; then
+  die "permissions.allow in the settings fragment must be an array of strings"
+fi
+
+if [[ -e $SETTINGS_PATH ]]; then
+  if ! jq -se 'length == 1 and (.[0] | type == "object")' "$SETTINGS_PATH" >/dev/null; then
+    die "existing settings must hold exactly one JSON object: $SETTINGS_PATH"
+  fi
+fi
+
+temporary_path=""
+cleanup() {
+  if [[ -n $temporary_path ]]; then
+    rm -f -- "$temporary_path"
+  fi
+}
+trap cleanup EXIT
+
+temporary_path="$(mktemp --tmpdir="$SETTINGS_DIR" '.settings.json.tmp.XXXXXXXXXX')"
+
+if [[ -e $SETTINGS_PATH ]]; then
+  jq --argjson paths "$MANAGED_PATHS" --slurpfile fragment "$FRAGMENT_PATH" '
+    reduce $paths[] as $path (.; setpath($path; ($fragment[0] | getpath($path))))
+  ' "$SETTINGS_PATH" >"$temporary_path"
+  chmod --reference="$SETTINGS_PATH" "$temporary_path"
+else
+  jq -n --argjson paths "$MANAGED_PATHS" --slurpfile fragment "$FRAGMENT_PATH" '
+    reduce $paths[] as $path ({}; setpath($path; ($fragment[0] | getpath($path))))
+  ' >"$temporary_path"
+fi
+
+mv -f -- "$temporary_path" "$SETTINGS_PATH"
+temporary_path=""
+trap - EXIT

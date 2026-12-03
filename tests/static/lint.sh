@@ -16,6 +16,8 @@ case "${1:-}" in
         "$ROOT_DIR/home/dot_config/herdr/scripts/executable_status-resources.sh" \
         "$ROOT_DIR/home/dot_claude/statusline/statusline.sh" \
         "$ROOT_DIR/scripts/update-ai" \
+        "$ROOT_DIR/scripts/merge-antigravity-settings" \
+        "$ROOT_DIR/tests/antigravity-settings-smoke.sh" \
         "$ROOT_DIR/tests/ai-clis-smoke.sh" \
         "$ROOT_DIR/tests/statusline-smoke.sh" \
         "$ROOT_DIR/tests/update-ai-age-gate-status.sh" \
