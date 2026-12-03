@@ -21,6 +21,7 @@ run docs.sh links                        # 旧L11-21
 run bootstrap.sh vars                    # 旧L23-25
 run claude.sh settings                   # 旧L26-30
 run mise.sh config                       # 旧L31-50
+run mise.sh playwright                    # playwright-cliの既定browser設定
 run pi.sh keybindings                    # 旧L51-58
 run pi.sh config                         # issue #174: models.json管理
 run pi.sh web-search                     # issue #182: web-search.json create配布

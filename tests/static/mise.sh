@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# shellcheck disable=SC2016,SC2088
+# Docs are grepped with literal paths and command lines, so quoted `~` and `$`
+# must stay unexpanded.
 set -euo pipefail
 ROOT_DIR="${ROOT_DIR:?ROOT_DIR must be exported by tests/static.sh}"
 
@@ -66,8 +69,28 @@ case "${1:-}" in
   gh)
     grep -q '^gh = "latest"' "$ROOT_DIR/provisioning/mise/config.toml"
     ;;
+  playwright)
+    # playwright-cliの既定channelはシステムChrome。このワークステーションは
+    # Chromium for Testingだけをprovisionするため、既定browserをchromiumへ
+    # 寄せるグローバル設定をchezmoiで配布する。
+    playwright_config="$ROOT_DIR/home/dot_playwright/cli.config.json"
+    test -f "$playwright_config"
+    jq -e '.browser.browserName == "chromium"' "$playwright_config" >/dev/null
+    jq -e '.browser.launchOptions.channel == "chrome-for-testing"' "$playwright_config" >/dev/null
+    grep -Fq '~/.playwright/cli.config.json' "$ROOT_DIR/docs/cli-tools.md"
+    grep -Fq '~/.playwright/cli.config.json' "$ROOT_DIR/docs/workstation.md"
+    grep -Fq '~/.playwright/cli.config.json' "$ROOT_DIR/home/README.md"
+    # The recovery path must apply only the managed file: `./bootstrap`
+    # applies a whole profile, including the personal git config.
+    grep -Fq 'chezmoi apply --source "$PWD/home" --no-tty --force ~/.playwright/cli.config.json' \
+      "$ROOT_DIR/docs/cli-tools.md"
+    # The smoke must keep covering the bare `open` path, which only works with
+    # the global config above, and must keep it isolated from project configs.
+    grep -Fq 'run_plain open about:blank' "$ROOT_DIR/tests/playwright-cli-smoke.sh"
+    grep -Fq 'plain_dir="$(mktemp -d' "$ROOT_DIR/tests/playwright-cli-smoke.sh"
+    ;;
   *)
-    printf 'Usage: %s <stage: config|ansible-base|yazi|base-role-order|gh>\n' "$0" >&2
+    printf 'Usage: %s <stage: config|ansible-base|yazi|base-role-order|gh|playwright>\n' "$0" >&2
     exit 2
     ;;
 esac
