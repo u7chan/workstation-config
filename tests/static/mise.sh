@@ -81,9 +81,9 @@ case "${1:-}" in
     grep -Fq '~/.playwright/cli.config.json' "$ROOT_DIR/docs/workstation.md"
     grep -Fq '~/.playwright/cli.config.json' "$ROOT_DIR/home/README.md"
     # The smoke must keep covering the bare `open` path, which only works with
-    # the global config above.
-    grep -Fq '"$playwright_cli_bin" "-s=$smoke_session" open about:blank >/dev/null 2>&1' \
-      "$ROOT_DIR/tests/playwright-cli-smoke.sh"
+    # the global config above, and must keep it isolated from project configs.
+    grep -Fq 'run_plain open about:blank' "$ROOT_DIR/tests/playwright-cli-smoke.sh"
+    grep -Fq 'plain_dir="$(mktemp -d' "$ROOT_DIR/tests/playwright-cli-smoke.sh"
     ;;
   *)
     printf 'Usage: %s <stage: config|ansible-base|yazi|base-role-order|gh|playwright>\n' "$0" >&2

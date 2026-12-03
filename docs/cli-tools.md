@@ -26,13 +26,21 @@ Playwright CLI用のChromiumは、provision時にCLIが要求するrevisionに�
 
 このワークステーションにはシステムのGoogle Chromeを入れず、Chromium for Testingだけを導入します。Playwright CLIの既定は`chrome`channel（システムのGoogle Chrome）なので、既定のまま`--browser`を省略すると`Chromium distribution 'chrome' is not found`で失敗します。この差を埋めるため、`~/.playwright/cli.config.json`（chezmoi管理、sourceは`home/dot_playwright/cli.config.json`）で既定browserを`chromium`（channel `chrome-for-testing`）に固定しています。`--browser`を省略しても、`--browser=chromium`と同じく導入済みのChromiumで開きます。
 
-手動で`mise upgrade`を実行した場合は、次回のsmokeでブラウザrevisionのずれや不足を検知します。smokeは`--browser=chromium`の経路と、`--browser`を省略した経路の両方で`about:blank`をheadless openします。失敗した場合の復旧は次の1コマンドです。
+手動で`mise upgrade`を実行した場合は、次回のsmokeでブラウザrevisionのずれや不足を検知します。smokeは`--browser=chromium`の経路と、`--browser`を省略した経路の両方で`about:blank`をheadless openします。省略した経路はカレントディレクトリの`.playwright/cli.config.json`に影響されないよう、プロジェクト設定のない一時ディレクトリで実行します。
+
+smokeが失敗した場合は、原因別に復旧します。ブラウザのrevisionずれや不足なら再同期します。
 
 ```bash
 playwright-cli install-browser chromium
+./tests/playwright-cli-smoke.sh
 ```
 
-復旧後はsmokeを再実行し、`about:blank`のheadless open→closeが成功することを確認してください。
+`a plain open failed`の場合は、グローバル設定が未反映です。`./bootstrap`でchezmoiの設定（`~/.playwright/cli.config.json`）を配布してからsmokeを再実行します。
+
+```bash
+./bootstrap
+./tests/playwright-cli-smoke.sh
+```
 
 ## Git操作
 

@@ -319,14 +319,14 @@ Playwright CLIのChromiumは、`base` roleのmise tool導入後にCLIが要求�
 ./tests/playwright-cli-smoke.sh
 ```
 
-smokeが失敗した場合は、次の1コマンドでChromiumを再同期してからsmokeを再実行します。
+smokeが失敗した場合は、原因別に復旧します。ブラウザのrevisionずれや不足なら Chromium を再同期してからsmokeを再実行します。
 
 ```bash
 playwright-cli install-browser chromium
 ./tests/playwright-cli-smoke.sh
 ```
 
-CLIの既定channelはシステムのGoogle Chromeで、このワークステーションには入れていません。そのため`~/.playwright/cli.config.json`（sourceは`home/dot_playwright/cli.config.json`）で既定browserを`chromium`（channel `chrome-for-testing`）に固定しています。smokeは`--browser=chromium`を明示する経路と、省略する経路の両方をopen→closeし、後者が失敗したときはchezmoiの反映漏れを指摘します。
+CLIの既定channelはシステムのGoogle Chromeで、このワークステーションには入れていません。そのため`~/.playwright/cli.config.json`（sourceは`home/dot_playwright/cli.config.json`）で既定browserを`chromium`（channel `chrome-for-testing`）に固定しています。smokeは`--browser=chromium`を明示する経路と、省略する経路の両方をopen→closeします。省略する経路はプロジェクト設定の影響を受けないよう一時ディレクトリで実行し、失敗したときはchezmoiの反映漏れ（`./bootstrap`）を指摘します。
 
 ## Neovim
 
