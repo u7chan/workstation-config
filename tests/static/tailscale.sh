@@ -25,9 +25,9 @@ case "${1:-}" in
         if (in_tailscale && !is_comment) print
       }
     ' "$playbook")
-    printf '%s\n' "$role_when" | grep -Eq '^      when:$'
-    printf '%s\n' "$role_when" | grep -Eq '^        - workstation_profile == "personal"$'
-    printf '%s\n' "$role_when" | grep -Eq '^        - personal_tailscale_enabled \| bool$'
+    grep -Eq '^      when:$' <<<"$role_when"
+    grep -Eq '^        - workstation_profile == "personal"$' <<<"$role_when"
+    grep -Eq '^        - personal_tailscale_enabled \| bool$' <<<"$role_when"
 
     # Keep the keyring path and the repository line identical to Tailscale's own
     # setup. A second entry for the same source with a different Signed-By (for
@@ -39,8 +39,8 @@ case "${1:-}" in
       in_repo && /^[^ ]/ { in_repo = 0 }
       in_repo { print }
     ' "$vars_file")
-    printf '%s\n' "$tailscale_repository" | grep -Fq 'deb [signed-by={{ tailscale_apt_keyring }}]'
-    if printf '%s\n' "$tailscale_repository" | grep -Fq 'arch='; then
+    grep -Fq 'deb [signed-by={{ tailscale_apt_keyring }}]' <<<"$tailscale_repository"
+    if grep -Fq 'arch=' <<<"$tailscale_repository"; then
       printf 'The Tailscale APT repository line must not add options beyond signed-by.\n' >&2
       exit 1
     fi
