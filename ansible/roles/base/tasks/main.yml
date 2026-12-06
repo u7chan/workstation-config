@@ -16,3 +16,10 @@
 
 - name: Install Safe-chain
   ansible.builtin.import_tasks: safe_chain.yml
+
+- name: Enable the Herdr server at WSL startup
+  ansible.builtin.import_tasks: herdr_service.yml
+  tags: herdr-service
+  when:
+    - '"microsoft" in ansible_facts["kernel"] | lower'
+    - ansible_facts["service_mgr"] == "systemd"
