@@ -60,7 +60,7 @@ AnsibleはUbuntuのAPT版`ansible-core`を使用し、OS Pythonへpipで導入�
 
 ### Ubuntu 26.04 WSLのsystemd user session回避策
 
-Ubuntu 26.04 WSL2のsystemd 259では、一度終了した`user@1000.service`が再起動できない問題を[#25](https://github.com/u7chan/workstation-config/issues/25)で確認し、`DelegateSubgroup=init.scope`を解除する回避策を導入しました。`base` roleは対象環境に限り`/etc/systemd/system/user@.service.d/wsl-cgroup-workaround.conf`を配置し、`DelegateSubgroup`を解除します。Ubuntu 24.04および非WSL環境には適用しません。
+Ubuntu 26.04 WSL2のsystemd 259では、一度終了した`user@1000.service`が再起動できない問題を[#25](https://github.com/u7chan/wsl-workstation/issues/25)で確認し、`DelegateSubgroup=init.scope`を解除する回避策を導入しました。`base` roleは対象環境に限り`/etc/systemd/system/user@.service.d/wsl-cgroup-workaround.conf`を配置し、`DelegateSubgroup`を解除します。Ubuntu 24.04および非WSL環境には適用しません。
 
 上流の[WSL Issue #40593](https://github.com/microsoft/WSL/issues/40593)では、複数distroのsystemdが同じcgroup namespaceを共有することで衝突する事例も報告されています。[PR #41512](https://github.com/microsoft/WSL/pull/41512)はnamespace分離を導入し、2.9.13に収録されました。3.0.1にはその後続修正が含まれます。分離は`.wslconfig`の`[wsl2] isolateDistroCgroup`に依存し、[3.0.1の既定値はtrue](https://github.com/microsoft/WSL/blob/3.0.1/src/windows/common/WslCoreConfig.h)です。ただし、この修正が#25の原因まで解消したとは断定していません。
 
@@ -68,7 +68,7 @@ Ubuntu 26.04 WSL2のsystemd 259では、一度終了した`user@1000.service`が
 
 #### WSL本体3.0.1での検証結果（2026-10-03）
 
-[#197の検証コメント](https://github.com/u7chan/workstation-config/issues/197#issuecomment-5955950067)をもとに記録しています。Windowsホスト側のCodexAppがPowerShellから専用distroを操作し、日常利用中のdistroの設定変更・停止、ホストのisolation設定変更は行っていません。
+[#197の検証コメント](https://github.com/u7chan/wsl-workstation/issues/197#issuecomment-5955950067)をもとに記録しています。Windowsホスト側のCodexAppがPowerShellから専用distroを操作し、日常利用中のdistroの設定変更・停止、ホストのisolation設定変更は行っていません。
 
 | 項目 | 検証条件 |
 |---|---|
@@ -546,7 +546,7 @@ Herdr TUIのワークツリー作成のキー割当は`~/.config/herdr/config.to
 
 `u7chan.worktree-pi`（`worktree.created`イベントで新しいroot paneにpiを起動する自作プラグイン）は廃止しました。ワークツリーの作成から最初のペインでのエージェント起動までをWebコンソール（hwc）の「新しいワークツリー」で行うため、TUIの`prefix+p`／`New worktree`で作ったワークツリーにはshellが残ります。既にlink済みの環境のlinkと`~/.config/herdr/local-plugins/worktree-pi/`はbootstrapの管理対象外であり、不要ならユーザーが手動で削除します（`herdr plugin unlink u7chan.worktree-pi`、必要なら`rm -rf ~/.config/herdr/local-plugins/worktree-pi`）。
 
-`personal` roleは、ビルド済みの自作プラグイン`u7chan.file-viewer`（`~/workspace/herdr-file-viewer/`）を`personal_herdr_local_plugins`の宣言に従って`herdr plugin link --enabled`でリンクします。プラグイン本体のcloneとbuildは各プラグインのリポジトリが所有し、workstation-configはプラグインのファイルもバイナリも管理しません。宣言したルートにビルド済みバイナリが無い場合はリンクせず、clone先とbuildコマンドを表示してbootstrapを続行します（ビルド手順の正本は各プラグインのREADME）。宣言から外したプラグインのunlinkは自動では行わないため、不要になったら`herdr plugin unlink u7chan.status-board`のように手動で外します。
+`personal` roleは、ビルド済みの自作プラグイン`u7chan.file-viewer`（`~/workspace/herdr-file-viewer/`）を`personal_herdr_local_plugins`の宣言に従って`herdr plugin link --enabled`でリンクします。プラグイン本体のcloneとbuildは各プラグインのリポジトリが所有し、wsl-workstationはプラグインのファイルもバイナリも管理しません。宣言したルートにビルド済みバイナリが無い場合はリンクせず、clone先とbuildコマンドを表示してbootstrapを続行します（ビルド手順の正本は各プラグインのREADME）。宣言から外したプラグインのunlinkは自動では行わないため、不要になったら`herdr plugin unlink u7chan.status-board`のように手動で外します。
 
 常看板（`u7chan.status-board`）は廃止しました（確認待ち・受付・使用量の表示はWebコンソールへ一本化）。そのため、fresh環境でclone・buildが必要な自作プラグインはファイルビューアだけです。既にlink済みの環境のlinkと`~/.config/herdr/local-plugins/herdr-status-board/`はbootstrapの管理対象外であり、不要ならユーザーが手動で削除します（`herdr plugin unlink u7chan.status-board`、必要なら`rm -rf ~/.config/herdr/local-plugins/herdr-status-board`）。
 

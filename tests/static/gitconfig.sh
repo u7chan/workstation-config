@@ -24,8 +24,8 @@ EOF
     [[ $(git config --file "$gitconfig_second" init.defaultBranch) == main ]]
     [[ $(git config --file "$gitconfig_second" core.excludesFile) == '~/.config/git/ignore' ]]
     [[ $(git config --file "$gitconfig_second" --get-all 'url.https://github.com/.insteadOf' | wc -l) -eq 2 ]]
-    [[ $(GIT_CONFIG_GLOBAL="$gitconfig_second" GIT_CONFIG_NOSYSTEM=1 git ls-remote --get-url git@github.com:u7chan/workstation-config.git) == https://github.com/u7chan/workstation-config.git ]]
-    [[ $(GIT_CONFIG_GLOBAL="$gitconfig_second" GIT_CONFIG_NOSYSTEM=1 git ls-remote --get-url ssh://git@github.com/u7chan/workstation-config.git) == https://github.com/u7chan/workstation-config.git ]]
+    [[ $(GIT_CONFIG_GLOBAL="$gitconfig_second" GIT_CONFIG_NOSYSTEM=1 git ls-remote --get-url git@github.com:u7chan/wsl-workstation.git) == https://github.com/u7chan/wsl-workstation.git ]]
+    [[ $(GIT_CONFIG_GLOBAL="$gitconfig_second" GIT_CONFIG_NOSYSTEM=1 git ls-remote --get-url ssh://git@github.com/u7chan/wsl-workstation.git) == https://github.com/u7chan/wsl-workstation.git ]]
     git config --file "$gitconfig_second" --get-all credential.https://github.com.helper |
       grep -Fqx '!/usr/bin/gh auth git-credential'
     ! grep -Eiq 'token|private.?key|sshcommand' "$gitconfig_second"

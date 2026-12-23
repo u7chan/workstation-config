@@ -1,6 +1,6 @@
 # base / personal の責務分界
 
-このドキュメントは、`workstation-config` の2つのプロファイル `base` と `personal` がそれぞれ担当する責務を表形式でまとめたものです。
+このドキュメントは、`wsl-workstation` の2つのプロファイル `base` と `personal` がそれぞれ担当する責務を表形式でまとめたものです。
 
 `personal` は常に `base` を包含します。`base` のみを適用する場合は `./bootstrap base` を、個人用開発環境には引数なしの `./bootstrap`（`personal`）を使用してください。
 

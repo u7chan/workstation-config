@@ -1,6 +1,6 @@
-# workstation-config
+# wsl-workstation
 
-[![CI](https://github.com/u7chan/workstation-config/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/u7chan/workstation-config/actions/workflows/ci.yml)
+[![CI](https://github.com/u7chan/wsl-workstation/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/u7chan/wsl-workstation/actions/workflows/ci.yml)
 [![Ubuntu](https://img.shields.io/badge/Ubuntu-26.04-E95420?logo=ubuntu&logoColor=white)](https://ubuntu.com/)
 [![Ansible](https://img.shields.io/badge/Ansible-EE0000?logo=ansible&logoColor=white)](https://www.ansible.com/)
 [![Bash](https://img.shields.io/badge/Bash-4EAA25?logo=gnubash&logoColor=white)](https://www.gnu.org/software/bash/)
@@ -9,7 +9,7 @@
 
 Ubuntu 26.04 WSL2 上の開発環境を、コードで定義し再現可能にするための IaC 構成です。
 
-![workstation-config の構成概要](docs/images/workstation-config-overview.png)
+![wsl-workstation の構成概要](docs/images/wsl-workstation-overview.png)
 
 ## Tech Stack
 
@@ -32,8 +32,8 @@ Ubuntu 26.04 WSL2 上の開発環境を、コードで定義し再現可能に�
 初回はWindowsホスト側でWSLディストリビューション、Linuxユーザー、GitHub認証を準備してからcloneします。
 
 ```bash
-git clone https://github.com/u7chan/workstation-config.git
-cd workstation-config
+git clone https://github.com/u7chan/wsl-workstation.git
+cd wsl-workstation
 ./bootstrap
 ```
 

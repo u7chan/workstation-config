@@ -1,4 +1,4 @@
-# Shared interactive Bash initialization for workstation-config.
+# Shared interactive Bash initialization for wsl-workstation.
 # This file must also be safe when explicitly sourced by a non-interactive shell.
 case $- in
   *i*) ;;

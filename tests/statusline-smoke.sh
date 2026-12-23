@@ -43,20 +43,20 @@ compacted_output="$(printf '%s\n' '{"prompt_cache":{"warm":true,"ttl":"5m","expi
 [[ $compacted_output == *'compacted'* ]]
 
 # PR と Issue は OSC 8 ハイパーリンクにする
-pr_output="$(printf '%s\n' '{"pr":{"number":7,"url":"https://github.com/u7chan/workstation-config/pull/7"}}' | bash "$STATUSLINE")"
+pr_output="$(printf '%s\n' '{"pr":{"number":7,"url":"https://github.com/u7chan/wsl-workstation/pull/7"}}' | bash "$STATUSLINE")"
 [[ $(printf '%s' "$pr_output" | strip_ansi) == *'PR#7'* ]]
-[[ $pr_output == *$'\033]8;;https://github.com/u7chan/workstation-config/pull/7'* ]]
+[[ $pr_output == *$'\033]8;;https://github.com/u7chan/wsl-workstation/pull/7'* ]]
 
 repo_dir="$(mktemp -d)"
 trap 'rm -rf "$repo_dir"' EXIT
 git -C "$repo_dir" init -q
 git -C "$repo_dir" checkout -q -b fix/863-status-line
-git -C "$repo_dir" remote add origin https://github.com/u7chan/workstation-config
+git -C "$repo_dir" remote add origin https://github.com/u7chan/wsl-workstation
 
-github_json="$(jq -cn --arg dir "$repo_dir" '{workspace:{current_dir:$dir,repo:{host:"github.com",owner:"u7chan",name:"workstation-config"}}}')"
+github_json="$(jq -cn --arg dir "$repo_dir" '{workspace:{current_dir:$dir,repo:{host:"github.com",owner:"u7chan",name:"wsl-workstation"}}}')"
 issue_output="$(printf '%s\n' "$github_json" | bash "$STATUSLINE")"
 [[ $(printf '%s' "$issue_output" | strip_ansi) == *'#863'* ]]
-[[ $issue_output == *$'\033]8;;https://github.com/u7chan/workstation-config/issues/863'* ]]
+[[ $issue_output == *$'\033]8;;https://github.com/u7chan/wsl-workstation/issues/863'* ]]
 
 # GitLab は issues のパスが /-/issues になる。issue マーカーの直前は区切り文字でもよい
 git -C "$repo_dir" checkout -q -B fix/issue-820

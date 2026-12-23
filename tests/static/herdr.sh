@@ -58,7 +58,7 @@ case "${1:-}" in
     ;;
   local-plugins)
     # issue #221: ビルド済みの自作プラグインだけをpersonal roleがリンクする。clone / build は各プラグインの
-    # リポジトリが所有し、workstation-configはプラグインのファイルもバイナリも管理しない。
+    # リポジトリが所有し、wsl-workstationはプラグインのファイルもバイナリも管理しない。
     local_plugin_task="$ROOT_DIR/ansible/roles/personal/tasks/herdr_local_plugin.yml"
     local_plugin_tasks="$ROOT_DIR/ansible/roles/personal/tasks/herdr_plugins.yml"
     local_plugin_defaults="$ROOT_DIR/ansible/roles/personal/defaults/main.yml"

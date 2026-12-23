@@ -27,7 +27,7 @@ bootstrapはPi選択時にだけ`WORKSTATION_PI_SELECTED=true`を渡してこれ
 
 Herdrの設定は`home/dot_config/herdr/`配下でchezmoi管理します。タブバー右とキーバインドの`config.toml`、およびタブバー用の`scripts/status-*.sh`が対象です。
 
-外部プラグイン本体のclone・buildはworkstation-configの管理外です。`personal` roleはビルド済みプラグインのHerdrへのlink・有効化を管理します（詳細とfresh環境での手順は[Workstation構成ガイド](../docs/workstation.md)の「HerdrとAI CLI」を正とします）。`~/.config/herdr/.secrets`などのトークン・webhookは`.chezmoiignore`で配布対象外にしています（Herdr所有の`~/.config/herdr/plugins/config/`も管理しません）。
+外部プラグイン本体のclone・buildはwsl-workstationの管理外です。`personal` roleはビルド済みプラグインのHerdrへのlink・有効化を管理します（詳細とfresh環境での手順は[Workstation構成ガイド](../docs/workstation.md)の「HerdrとAI CLI」を正とします）。`~/.config/herdr/.secrets`などのトークン・webhookは`.chezmoiignore`で配布対象外にしています（Herdr所有の`~/.config/herdr/plugins/config/`も管理しません）。
 
 ## Codex CLI・cagent
 
@@ -45,4 +45,4 @@ cagentはOpenCode 2では使えないため管理対象から外しました。`
 
 Playwright CLIのグローバル設定は`home/dot_playwright/cli.config.json`（実配置先`~/.playwright/cli.config.json`）でchezmoi管理します。CLIの既定channelはシステムのGoogle Chromeで、このワークステーションには入れていません。`base` roleはChromium for Testingだけを導入するため、既定browserを`chromium`（channel `chrome-for-testing`）に固定し、`--browser`を省略した`playwright-cli open`も導入済みのChromiumで開くようにしています。プロジェクト直下の`.playwright/cli.config.json`はこの設定へ重ねて評価されます。
 
-`~/.playwright/`は設定で、管理するのはこのディレクトリの`cli.config.json`だけです。snapshot等の成果物はCLIが実行ディレクトリ配下の`.playwright-cli/`に書くため、workstation-configは`.gitignore`で除外し、管理しません（`PLAYWRIGHT_MCP_OUTPUT_DIR`で書き先を変えられます）。
+`~/.playwright/`は設定で、管理するのはこのディレクトリの`cli.config.json`だけです。snapshot等の成果物はCLIが実行ディレクトリ配下の`.playwright-cli/`に書くため、wsl-workstationは`.gitignore`で除外し、管理しません（`PLAYWRIGHT_MCP_OUTPUT_DIR`で書き先を変えられます）。

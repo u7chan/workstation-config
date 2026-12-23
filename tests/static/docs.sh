@@ -36,7 +36,7 @@ case "${1:-}" in
     grep -Fq '[WSL本体のバージョンと実行方式](docs/bootstrap-prerequisites.md#wsl本体のバージョンと実行方式)' "$ROOT_DIR/README.md"
     grep -Fq '[WSL本体のバージョンと実行方式](bootstrap-prerequisites.md#wsl本体のバージョンと実行方式)' "$ROOT_DIR/docs/workstation.md"
     grep -Fq '[Workstation構成ガイド](workstation.md#ubuntu-2604-wslのsystemd-user-session回避策)' "$ROOT_DIR/docs/bootstrap-prerequisites.md"
-    grep -Fq 'https://github.com/u7chan/workstation-config/issues/197#issuecomment-5955950067' "$ROOT_DIR/docs/workstation.md"
+    grep -Fq 'https://github.com/u7chan/wsl-workstation/issues/197#issuecomment-5955950067' "$ROOT_DIR/docs/workstation.md"
     grep -Fq '**回避策は維持します。**' "$ROOT_DIR/docs/workstation.md"
     grep -Fq '### WSLのbinfmtエラーとWindows interop' "$ROOT_DIR/docs/workstation.md"
     grep -Fq '[WSLのbinfmtエラーとWindows interop](#wslのbinfmtエラーとwindows-interop)' "$ROOT_DIR/docs/workstation.md"

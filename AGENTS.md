@@ -1,4 +1,4 @@
-# workstation-config
+# wsl-workstation
 
 Ubuntu 26.04 WSL2 上の開発環境をコードで定義し、再現可能にするための IaC リポジトリです。
 
