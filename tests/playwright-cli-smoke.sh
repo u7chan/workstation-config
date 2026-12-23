@@ -34,7 +34,7 @@ playwright_cli_bin="$("$mise_bin" which playwright-cli)"
 # playwright-cli runs headless unless --headed is supplied. Use a unique
 # session so this smoke does not interfere with another CLI session, and do
 # not install a browser here: a missing or mismatched revision must fail.
-smoke_session="workstation-config-playwright-smoke-$$"
+smoke_session="wsl-workstation-playwright-smoke-$$"
 plain_session="$smoke_session-plain"
 plain_dir="$(mktemp -d "${TMPDIR:-/tmp}/playwright-cli-smoke.XXXXXX")"
 smoke_opened=false

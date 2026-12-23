@@ -1,6 +1,6 @@
 # AI CLIの使用量（quota）取得
 
-Codex（ChatGPT Plus）と OpenCode Go の使用量がどこから来て、どう正規化されているかのナレッジです。取得コードの正本は [pi-console の `src/pi_console/usage.py`](https://github.com/u7chan/pi-console/blob/main/src/pi_console/usage.py) にあり、workstation-config はコードも設定も持ちません。このドキュメントは、同じ調査を繰り返さないための手順と実測結果を残したものです。
+Codex（ChatGPT Plus）と OpenCode Go の使用量がどこから来て、どう正規化されているかのナレッジです。取得コードの正本は [pi-console の `src/pi_console/usage.py`](https://github.com/u7chan/pi-console/blob/main/src/pi_console/usage.py) にあり、wsl-workstation はコードも設定も持ちません。このドキュメントは、同じ調査を繰り返さないための手順と実測結果を残したものです。
 
 ## 結論
 
@@ -176,7 +176,7 @@ pi-console は両 provider を同じ3行へ揃えます。
 
 - 2026-10-16: 常看板（herdr-status-board）の Codex 週次表示のため、Pi の OAuth トークンで `wham/usage` を直接叩いて見つけました。`internal/codexusage` として実装し、識別子を捨てるホワイトリスト cache・5分間隔・失敗後1分という形にしました。
 - 続いて `internal/opencodeusage` を追加し、OpenCode Go の3窓を同じ看板に並べました。
-- 2026-10-18: 常看板を廃止し、pi-console の `/api/usage` へ移植しました。workstation-config からプラグインの link 管理も外れています。
+- 2026-10-18: 常看板を廃止し、pi-console の `/api/usage` へ移植しました。wsl-workstation からプラグインの link 管理も外れています。
 - 旧プラグインの cache（`<state>/codex-usage.json` / `opencode-usage.json`）は数値と時刻だけですが、不要なら削除して構いません。
 
 ## 参照

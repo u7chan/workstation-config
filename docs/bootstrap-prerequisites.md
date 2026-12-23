@@ -1,6 +1,6 @@
 # Bootstrap前の初期セットアップ
 
-この手順は、Windowsホストから新しいUbuntu 26.04 WSL2を作成し、`workstation-config`をcloneするまでの人間操作を記録したものです。bootstrapはここに記載するユーザー作成や認証を自動化しません。
+この手順は、Windowsホストから新しいUbuntu 26.04 WSL2を作成し、`wsl-workstation`をcloneするまでの人間操作を記録したものです。bootstrapはここに記載するユーザー作成や認証を自動化しません。
 
 ## WSL本体のバージョンと実行方式
 
@@ -102,7 +102,7 @@ token、credential、認証stateはこのリポジトリへ保存しません。
 ## 4. リポジトリをcloneしてbootstrapする
 
 ```bash
-git clone https://github.com/u7chan/workstation-config.git && cd workstation-config && ./bootstrap
+git clone https://github.com/u7chan/wsl-workstation.git && cd wsl-workstation && ./bootstrap
 ```
 
 > [!TIP]

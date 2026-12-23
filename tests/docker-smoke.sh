@@ -29,7 +29,7 @@ docker run --rm hello-world >/dev/null
 
 test_dir=$(mktemp -d)
 readonly test_dir
-readonly project_name="workstation-config-smoke-$$"
+readonly project_name="wsl-workstation-smoke-$$"
 cleanup() {
   docker compose --project-directory "$test_dir" --project-name "$project_name" down \
     --volumes --remove-orphans >/dev/null 2>&1 || true
